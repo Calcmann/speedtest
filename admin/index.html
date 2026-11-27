@@ -1138,6 +1138,22 @@
             <div id="cfgPassStatus" style="font-size: 12px; margin-top: 10px; font-weight: 700;"></div>
           </div>
         </div>
+
+        <!-- Chave Privada RSA (Assinatura de Licenças no Navegador) -->
+        <div class="chart-card" style="margin-top: 16px;">
+          <div class="chart-title" style="margin-bottom: 8px;">🔑 Chave Privada RSA (Assinatura Local no Navegador — Opcional)</div>
+          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+            Cole o conteúdo de <code>C:\SPARC\beta\keys\private.pem</code> para que aprovações feitas pelo <strong>SPARC Admin Web</strong> já gerem o <code>AuthorizedToken</code> assinado (<code>SPB1...</code>). A chave fica salva <strong>somente no <code>localStorage</code> deste navegador</strong> e nunca é enviada ao repositório.
+          </p>
+          <div class="form-group">
+            <textarea id="cfgRsaPrivatePem" class="form-input" rows="4" style="font-family: monospace; font-size: 11px;" placeholder="-----BEGIN RSA PRIVATE KEY-----&#10;...&#10;-----END RSA PRIVATE KEY-----"></textarea>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-success" onclick="saveRsaPrivateKey()">💾 Salvar Chave RSA no Navegador</button>
+            <button class="btn btn-danger" onclick="clearRsaPrivateKey()">🗑️ Remover Chave</button>
+          </div>
+          <div id="cfgRsaStatus" style="font-size: 12px; margin-top: 10px; font-weight: 700;"></div>
+        </div>
       </section>
     </main>
 
@@ -3756,18 +3772,115 @@
       });
     }
 
-        async function approveRequest(guid) {
+    function b64UrlEncode(bytes) {
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+    }
+
+    function pemToArrayBuffer(pem) {
+      const b64 = pem.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
+      const raw = atob(b64);
+      const buf = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) buf[i] = raw.charCodeAt(i);
+      return buf;
+    }
+
+    function encodeAsn1Length(len) {
+      if (len < 0x80) return [len];
+      const bytes = [];
+      let tmp = len;
+      while (tmp > 0) { bytes.unshift(tmp & 0xff); tmp >>= 8; }
+      return [0x80 | bytes.length, ...bytes];
+    }
+
+    function wrapPkcs1InPkcs8(pkcs1Bytes) {
+      const algId = [0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01, 0x05, 0x00];
+      const version = [0x02, 0x01, 0x00];
+      const octHeader = [0x04, ...encodeAsn1Length(pkcs1Bytes.length)];
+      const bodyLen = version.length + algId.length + octHeader.length + pkcs1Bytes.length;
+      const seqHeader = [0x30, ...encodeAsn1Length(bodyLen)];
+      const out = new Uint8Array(seqHeader.length + bodyLen);
+      let off = 0;
+      out.set(seqHeader, off); off += seqHeader.length;
+      out.set(version, off); off += version.length;
+      out.set(algId, off); off += algId.length;
+      out.set(octHeader, off); off += octHeader.length;
+      out.set(pkcs1Bytes, off);
+      return out.buffer;
+    }
+
+    async function importRsaPrivateKeyFromPem(pem) {
+      const der = pemToArrayBuffer(pem);
+      const isPkcs1 = /BEGIN\s+RSA\s+PRIVATE\s+KEY/i.test(pem);
+      const pkcs8Buffer = isPkcs1 ? wrapPkcs1InPkcs8(der) : der.buffer;
+      return await crypto.subtle.importKey(
+        'pkcs8',
+        pkcs8Buffer,
+        { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+        false,
+        ['sign']
+      );
+    }
+
+    async function generateSpb1Token(guid, fingerprint, validDays) {
+      const pem = (localStorage.getItem('sparc_admin_rsa_private_pem') || '').trim();
+      if (!pem) return null;
+      const key = await importRsaPrivateKeyFromPem(pem);
+      const expDate = new Date();
+      expDate.setUTCDate(expDate.getUTCDate() + (validDays || 90));
+      const expStr = expDate.toISOString().slice(0, 10) + 'T00:00:00Z';
+      const payloadJson = JSON.stringify({ g: guid, f: fingerprint || guid, exp: expStr });
+      const payloadBytes = new TextEncoder().encode(payloadJson);
+      const sigBuffer = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, payloadBytes);
+      return 'SPB1.' + b64UrlEncode(payloadBytes) + '.' + b64UrlEncode(new Uint8Array(sigBuffer));
+    }
+
+    async function saveRsaPrivateKey() {
+      const pem = (document.getElementById('cfgRsaPrivatePem').value || '').trim();
+      const statusBox = document.getElementById('cfgRsaStatus');
+      if (!pem) {
+        statusBox.innerHTML = '<span style="color: var(--rose);">Cole o conteúdo do arquivo private.pem antes de salvar.</span>';
+        return;
+      }
+      try {
+        await importRsaPrivateKeyFromPem(pem);
+        localStorage.setItem('sparc_admin_rsa_private_pem', pem);
+        statusBox.innerHTML = '<span style="color: var(--emerald);">✓ Chave privada RSA validada e salva com segurança neste navegador!</span>';
+        showToast('Chave RSA salva no navegador!');
+      } catch (e) {
+        statusBox.innerHTML = '<span style="color: var(--rose);">✗ Chave PEM inválida: ' + e.message + '</span>';
+      }
+    }
+
+    function clearRsaPrivateKey() {
+      localStorage.removeItem('sparc_admin_rsa_private_pem');
+      const el = document.getElementById('cfgRsaPrivatePem');
+      if (el) el.value = '';
+      const statusBox = document.getElementById('cfgRsaStatus');
+      if (statusBox) statusBox.innerHTML = '<span style="color: var(--amber);">Chave privada removida deste navegador.</span>';
+    }
+
+    async function approveRequest(guid) {
       const req = RAW_REQUESTS.find(r => r.MachineGuid === guid);
       if (!req) return;
 
       const now = new Date();
       now.setDate(now.getDate() + 90);
       const expIso = now.toISOString().slice(0, 10);
+      const fp = req.MachineFingerprint || req.MachineGuid;
+
+      let signedToken = null;
+      try {
+        signedToken = await generateSpb1Token(req.MachineGuid, fp, 90);
+      } catch (eSign) {
+        console.warn('Erro ao assinar token SPB1:', eSign);
+      }
 
       const parts = req.FullName.split(' ');
       const newDev = {
         MachineGuid: req.MachineGuid,
-        MachineFingerprint: req.MachineGuid,
+        MachineFingerprint: fp,
         FirstName: parts[0] || req.FullName,
         LastName: parts.slice(1).join(' ') || '',
         FullName: req.FullName,
@@ -3781,11 +3894,17 @@
         Status: 'Active',
         ValidDays: 90,
         ExpirationDateIso: expIso,
+        AuthorizedToken: signedToken || undefined,
         ClientVersion: req.ClientVersion,
-        Notes: 'Aprovado online via SPARC Admin Web'
+        Notes: signedToken ? 'Aprovado online via SPARC Admin Web (Assinado RSA)' : 'Aprovado online via SPARC Admin Web (Pendente assinatura RSA)'
       };
 
-      RAW_DEVICES.unshift(newDev);
+      const existingIdx = RAW_DEVICES.findIndex(d => (d.MachineGuid || '').toLowerCase() === (req.MachineGuid || '').toLowerCase());
+      if (existingIdx >= 0) {
+        RAW_DEVICES[existingIdx] = { ...RAW_DEVICES[existingIdx], ...newDev };
+      } else {
+        RAW_DEVICES.unshift(newDev);
+      }
       req.Status = 'Approved';
 
       // Salva imediatamente novo técnico na nuvem
@@ -3798,7 +3917,11 @@
       updateRequestsBadge();
       renderRequestsTable();
       applyTechnicianFilters();
-      showToast(`Solicitação de ${req.FullName} aprovada com sucesso! Licença liberada.`);
+      if (signedToken) {
+        showToast(`Solicitação de ${req.FullName} aprovada e assinada (RSA)! Licença liberada para o técnico.`);
+      } else {
+        alert('⚠️ Atenção: O técnico foi registrado em devices.json, mas SEM assinatura RSA (AuthorizedToken), pois a chave private.pem não foi importada em Configurações.\n\nSem o AuthorizedToken assinado, a cópia do técnico não será liberada automaticamente. Importe a chave private.pem na aba Configurações (ou aprove pelo SPARC Admin Windows).');
+      }
     }
 
     async function purgeAllPendingRequests() {
@@ -4657,10 +4780,16 @@
           });
           if (resTelem.ok) {
             const telemObj = await resTelem.json();
+            let telemText = null;
             if (telemObj.content) {
-              const decoded = decodeURIComponent(escape(atob(telemObj.content.replace(/\s/g, ''))));
-              RAW_TELEMETRY = JSON.parse(decoded);
-              applyTelemetryFilters();
+              telemText = decodeURIComponent(escape(atob(telemObj.content.replace(/\s/g, ''))));
+            } else if (telemObj.download_url) {
+              const dlRes = await fetch(telemObj.download_url + '?t=' + Date.now());
+              if (dlRes.ok) telemText = await dlRes.text();
+            }
+            if (telemText) {
+              RAW_TELEMETRY = JSON.parse(telemText);
+              initTelemetryView();
             }
           }
         } catch (eTel) { }
