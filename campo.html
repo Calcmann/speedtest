@@ -766,7 +766,7 @@
           <option value="bradesco_dedicado">🏦 Banco Bradesco — Internet Dedicada</option>
           <option value="bradesco_bandalarga">🏦 Banco Bradesco — Banda Larga Assimétrica</option>
           <option value="boticario">🌸 O Boticário — Banda Larga</option>
-          <option value="rfc6349">📋 Link Dedicado Simétrico - RFC 6349</option>
+          <option value="rfc6349">📋 BLD (SIMÉTRICO)</option>
         </select>
       </div>
 
@@ -1287,8 +1287,8 @@
       desc: 'Validação de acesso <strong>O Boticário (Banda Larga)</strong> em conformidade com as metas da Anatel (RGC): entrega de <strong>no mínimo 80% da velocidade contratada em Download e Upload (Padrão HFC: 20% no Upload)</strong>, com <strong>Latência RTT ≤ 80 ms</strong>, <strong>Jitter ≤ 50 ms</strong> e <strong>Perda de Pacotes &lt; 2,0%</strong>.'
     },
     rfc6349: {
-      name: 'Link Dedicado Simétrico - RFC 6349',
-      fullName: 'Link Dedicado Simétrico - RFC 6349',
+      name: 'BLD (SIMÉTRICO)',
+      fullName: 'BLD (SIMÉTRICO) — RFC 6349',
       icon: '📋',
       isAsymmetric: false,
       dlPctReq: 0.95,      // 95% padrão IETF
@@ -1296,13 +1296,14 @@
       maxRtt: 100,
       maxJitter: 50,
       maxLoss: 2.0,
-      title: 'Critério Oficial — Link Dedicado Simétrico (RFC 6349):',
+      title: 'Critério Oficial — BLD (SIMÉTRICO) (RFC 6349):',
       desc: 'Padrão formal IETF para ativação de enlaces corporativos dedicados, exigindo entrega útil de no mínimo <strong>95% da velocidade nominal em Download e Upload (1:1 Simétrico)</strong>.'
     }
   };
 
   window.addEventListener('DOMContentLoaded', async () => {
     initCanvas();
+    onPerfilChange();
     updateProfileExplaining();
     toggleAsymmetricControls();
     updateAgenciaFieldVisibility();
@@ -1451,6 +1452,12 @@
   function onPerfilChange() {
     const profKey = document.getElementById('cbProjetoPerfil')?.value;
     const cbCir = document.getElementById('cbCirBanda');
+    const optAutoFwa = cbCir ? cbCir.querySelector('option[value="auto_fwa"]') : null;
+    if (optAutoFwa) {
+      const allowFwaOpt = (profKey === 'fwa_anatel');
+      optAutoFwa.hidden = !allowFwaOpt;
+      optAutoFwa.disabled = !allowFwaOpt;
+    }
     if (profKey === 'fwa_anatel') {
       if (cbCir) {
         cbCir.value = 'auto_fwa';
@@ -1954,7 +1961,7 @@
     const p = PROJECT_PROFILES[profKey] || PROJECT_PROFILES.bandalarga_padrao;
     const cirDl = getCirNominal();
     const cirUl = getUlCirNominal(p, cirDl);
-    const isFwa = (profKey === 'fwa_anatel' || cirDl === 'auto_fwa');
+    const isFwa = (profKey === 'fwa_anatel');
 
     document.getElementById('verdictCard').style.display = 'none';
     document.getElementById('configMismatchWarning').style.display = 'none';
@@ -2009,7 +2016,7 @@
       signal.throwIfAborted();
 
       // 4. AUDITORIA CONTRATUAL DO PROJETO (5 PILARES DO ANS)
-      const isAuto = (cirDl === 'auto_fwa');
+      const isAuto = (profKey === 'fwa_anatel' && cirDl === 'auto_fwa');
       let effectiveCirDl = cirDl;
       let effectiveCirUl = cirUl;
       let reqDlMbps = 0;
@@ -2037,7 +2044,7 @@
 
       const isApproved = dlPassed && ulPassed && rttPassed && jitterPassed && lossPassed;
 
-      const isFwaProfile = (profKey === 'fwa_anatel' || isAuto);
+      const isFwaProfile = (profKey === 'fwa_anatel');
       const fwaClassification = isFwaProfile ? classifyFwaBand(dlRes.avg) : null;
 
       // EXIBE O VEREDITO DO PROJETO
