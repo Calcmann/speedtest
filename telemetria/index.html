@@ -1,0 +1,684 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SPARC — Dashboard de Telemetria Operacional Claro S.A.</title>
+  <!-- Chart.js via CDN com fallback nativo -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #09090b;
+      --card-bg: #18181b;
+      --card-border: #27272a;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --claro-red: #ee1c25;
+      --claro-red-hover: #b91c1c;
+      --emerald: #10b981;
+      --emerald-bg: #064e3b;
+      --amber: #f59e0b;
+      --amber-bg: #78350f;
+      --rose: #f43f5e;
+      --rose-bg: #881337;
+      --sky: #0284c7;
+      --sky-light: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); padding: 20px; line-height: 1.5; }
+    .container { max-width: 1440px; margin: 0 auto; }
+    
+    /* Top Header */
+    header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px; border-bottom: 1px solid var(--card-border); margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+    .header-brand { display: flex; align-items: center; gap: 14px; }
+    .logo-badge { background: linear-gradient(135deg, #ee1c25, #991b1b); color: white; font-weight: 900; font-size: 16px; width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(238, 28, 37, 0.4); }
+    .header-titles h1 { font-size: 20px; font-weight: 800; color: #ffffff; letter-spacing: -0.5px; }
+    .header-titles p { font-size: 12.5px; color: var(--text-muted); }
+    .header-actions { display: flex; gap: 10px; align-items: center; }
+    .btn { padding: 9px 15px; border-radius: 8px; font-size: 12px; font-weight: 700; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s; text-decoration: none; }
+    .btn-primary { background: #2563eb; color: white; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-success { background: #16a34a; color: white; }
+    .btn-success:hover { background: #15803d; }
+    .btn-dark { background: #27272a; color: var(--text); border: 1px solid #3f3f46; }
+    .btn-dark:hover { background: #3f3f46; }
+
+    /* KPI Cards */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .kpi-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
+    .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--card-border); }
+    .kpi-card.kpi-total::before { background: var(--sky); }
+    .kpi-card.kpi-success::before { background: var(--emerald); }
+    .kpi-card.kpi-fail::before { background: var(--rose); }
+    .kpi-card.kpi-rate::before { background: #8b5cf6; }
+    .kpi-card.kpi-tech::before { background: var(--amber); }
+    .kpi-title { font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .kpi-value { font-size: 28px; font-weight: 900; color: #ffffff; letter-spacing: -1px; }
+    .kpi-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+
+    /* Filter Bar */
+    .filter-panel { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 14px 18px; margin-bottom: 24px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+    .filter-group { display: flex; flex-direction: column; gap: 4px; }
+    .filter-group label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+    .filter-input, .filter-select { background: #09090b; border: 1px solid #3f3f46; color: var(--text); padding: 7px 12px; border-radius: 6px; font-size: 12px; outline: none; transition: border-color 0.2s; }
+    .filter-input:focus, .filter-select:focus { border-color: var(--sky-light); }
+    .search-box { flex-grow: 1; min-width: 240px; }
+
+    /* Charts Grid */
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 18px; margin-bottom: 24px; }
+    .chart-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; }
+    .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .chart-title { font-size: 13.5px; font-weight: 800; color: #ffffff; display: flex; align-items: center; gap: 8px; }
+    .chart-canvas-wrap { position: relative; height: 260px; width: 100%; }
+
+    /* Data Table */
+    .table-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 18px; margin-bottom: 24px; }
+    .table-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+    .table-title { font-size: 14px; font-weight: 800; color: #ffffff; display: flex; align-items: center; gap: 8px; }
+    .table-container { overflow-x: auto; max-height: 560px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
+    th { background: #121214; color: #94a3b8; font-weight: 700; padding: 10px 12px; position: sticky; top: 0; z-index: 2; border-bottom: 1px solid #3f3f46; white-space: nowrap; }
+    td { padding: 9px 12px; border-bottom: 1px solid #27272a; white-space: nowrap; vertical-align: middle; }
+    tr:hover td { background-color: #202023; }
+    .badge { padding: 3px 8px; border-radius: 5px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+    .badge-success { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-fail { background: rgba(244, 63, 94, 0.15); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.3); }
+    .badge-pending { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+
+    /* Modal Details */
+    .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.75); display: none; align-items: center; justify-content: center; z-index: 100; backdrop-filter: blur(4px); }
+    .modal-content { background: #18181b; border: 1px solid #3f3f46; border-radius: 12px; width: 90%; max-width: 720px; max-height: 90vh; overflow-y: auto; padding: 22px; position: relative; }
+    .modal-close { position: absolute; top: 16px; right: 16px; background: none; border: none; color: #a1a1aa; font-size: 20px; cursor: pointer; }
+    .modal-close:hover { color: white; }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    .detail-item { background: #27272a; border-radius: 6px; padding: 10px; }
+    .detail-label { font-size: 10.5px; font-weight: 700; color: #a1a1aa; text-transform: uppercase; }
+    .detail-value { font-size: 13px; font-weight: 600; color: #ffffff; margin-top: 2px; }
+
+    /* Footer */
+    footer { text-align: center; font-size: 11.5px; color: var(--text-muted); padding-top: 20px; border-top: 1px solid var(--card-border); margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <div class="header-brand">
+        <div class="logo-badge">SP</div>
+        <div class="header-titles">
+          <h1>SPARC — Inteligência Operacional & Telemetria Claro</h1>
+          <p>Monitoramento centralizado de atividades de campo, volume de ativações e avaliação de fluxos automatizados</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-success" onclick="exportFilteredToCsv()">📊 Baixar Planilha (Excel / CSV)</button>
+        <button class="btn btn-dark" onclick="window.print()">🖨️ Imprimir Laudo</button>
+      </div>
+    </header>
+
+    <!-- KPI Summary Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card kpi-total">
+        <div class="kpi-title">Total de Intervenções</div>
+        <div class="kpi-value" id="kpiTotal">0</div>
+        <div class="kpi-sub"><span>📋</span> Circuitos atendidos em campo</div>
+      </div>
+      <div class="kpi-card kpi-success">
+        <div class="kpi-title">Homologados com Sucesso</div>
+        <div class="kpi-value" id="kpiSuccess">0</div>
+        <div class="kpi-sub"><span style="color: var(--emerald);">🟢</span> Ativações concluídas 100%</div>
+      </div>
+      <div class="kpi-card kpi-fail">
+        <div class="kpi-title">Falhas / Interrupções</div>
+        <div class="kpi-value" id="kpiFail">0</div>
+        <div class="kpi-sub"><span style="color: var(--rose);">🔴</span> Necessitaram intervenção técnica</div>
+      </div>
+      <div class="kpi-card kpi-rate">
+        <div class="kpi-title">Taxa First Time Right</div>
+        <div class="kpi-value" id="kpiRate">0.0%</div>
+        <div class="kpi-sub"><span>🎯</span> Homologação de primeira</div>
+      </div>
+      <div class="kpi-card kpi-tech">
+        <div class="kpi-title">Técnicos Ativos</div>
+        <div class="kpi-value" id="kpiTechs">0</div>
+        <div class="kpi-sub"><span>👨‍💻</span> Operadores registrando atividades</div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-panel">
+      <div class="filter-group search-box">
+        <label>Busca Inteligente</label>
+        <input type="text" id="filterSearch" class="filter-input" placeholder="Designação, Técnico, Cliente, OTS, Modelo, IP..." oninput="applyFilters()">
+      </div>
+      <div class="filter-group">
+        <label>Status</label>
+        <select id="filterStatus" class="filter-select" onchange="applyFilters()">
+          <option value="ALL">Todos os Status</option>
+          <option value="SUCESSO">🟢 Sucesso</option>
+          <option value="FALHA">🔴 Falha</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Modelo de Equipamento</label>
+        <select id="filterModel" class="filter-select" onchange="applyFilters()">
+          <option value="ALL">Todos os Modelos</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Cluster / UF</label>
+        <select id="filterCluster" class="filter-select" onchange="applyFilters()">
+          <option value="ALL">Todos os Clusters</option>
+        </select>
+      </div>
+      <div class="filter-group" style="justify-content: flex-end; min-width: 240px;">
+        <label id="cloudSyncStatus" style="color: #38bdf8;">☁️ Nuvem: aguardando...</label>
+        <div style="display: flex; gap: 6px;">
+          <button type="button" onclick="syncTelemetryFromCloud(true)" style="padding: 8px 12px; border-radius: 6px; border: 1px solid #0284c7; background: #0369a1; color: #fff; font-weight: 700; font-size: 12px; cursor: pointer;">🔄 Sincronizar Nuvem</button>
+          <button type="button" onclick="configureTelemetryToken()" style="padding: 8px 10px; border-radius: 6px; border: 1px solid #3f3f46; background: #27272a; color: #e4e4e7; font-weight: 600; font-size: 12px; cursor: pointer;" title="Configurar Token GitHub (PAT) caso o repositório seja privado">🔑</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Grid -->
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title">📈 Histórico de Volume & Entregas por Data</div>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="chartTimeline"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title">🎯 Gargalos de Fluxo: Funil de Falhas por Etapa</div>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="chartBottlenecks"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title">📦 Distribuição por Modelo de Roteador</div>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="chartModels"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title">🏆 Ranking de Atividades por Técnico</div>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="chartTechs"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-title">📋 Tabela Analítica de Circuitos e Atividades Operacionais</div>
+        <div style="font-size: 11.5px; color: var(--text-muted);" id="tableCount">Exibindo 0 registros</div>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Data / Hora</th>
+              <th>Designação IP</th>
+              <th>Cliente / Razão Social</th>
+              <th>Técnico</th>
+              <th>Empresa</th>
+              <th>Cluster / UF</th>
+              <th>Modelo Roteador</th>
+              <th>IP WAN</th>
+              <th>Status</th>
+              <th>Duração</th>
+              <th>Etapa Falha / Gargalo</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <!-- Dynamic rows -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Modal Details -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+      <div class="modal-content" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+        <h2 style="font-size: 17px; font-weight: 800;" id="modalTitle">Detalhes da Intervenção</h2>
+        <div id="modalBody"></div>
+      </div>
+    </div>
+
+    <footer>
+      SPARC — Sistema de Provisionamento e Ativação de Roteadores Claro &bull; Telemetria Centralizada &bull; Gerado em <span id="genDate"></span>
+    </footer>
+  </div>
+
+  <script>
+    // Dados injetados na geração do relatório
+    let RAW_DATA = [{"activityId":"f83c89929e5a44c9aa90f5090a87e4b4","timestampInicio":"2026-11-10T11:26:13.2019872-03:00","timestampFim":"2026-11-10T11:28:27.2325287-03:00","duracaoSegundos":134,"statusFinal":"Falha","designacaoIp":"GJA/IP/02356","clienteRazaoSocial":"DROGARIA SAO PAULO S A","numeroOts":"IM-SPO-IGC--IP-63047/2026","tipoServico":"BLD (Business Link Direct - Internet)","bandaNominalMbps":50,"peRouter":"AGG02.GJANET","wanIp":"189.86.53.194","wanGateway":"189.86.53.193","lanIp":"200.210.198.81","modeloEquipamento":"Fortinet FortiGate 40F (FortiOS @ 9600 / 115200 - Console)","fabricante":"N/A","serialNumber":"N/A","firmwareInstalado":"N/A","firmwareAlvo":"N/A","portaSerial":"COM1","tecnicoNome":"F108737","tecnicoEmpresa":"Claro S.A.","tecnicoMatricula":"N/A","clusterUf":"N/A","machineDisplayId":"671F60C6","machineGuid":"671f60c6-a75f-42a7-bea9-3395c7cde777","isDevelopmentOrAdmin":false,"etapaFalha":null,"erroGeral":"N\u00E3o foi poss\u00EDvel alcan\u00E7ar o menu de inicializa\u00E7\u00E3o da BIOS / FortiBootLoader.","remotePath":null}];
+    let filteredData = [...RAW_DATA];
+
+    let chartTimelineInstance = null;
+    let chartBottlenecksInstance = null;
+    let chartModelsInstance = null;
+    let chartTechsInstance = null;
+
+    function getTelemetryToken() {
+      return (localStorage.getItem('sparc_admin_gh_token') || localStorage.getItem('sparc_telemetry_gh_token') || '').trim();
+    }
+
+    function configureTelemetryToken() {
+      const cur = getTelemetryToken();
+      const val = prompt('Informe o GitHub Personal Access Token (PAT) com leitura em Calcmann/repo (salvo apenas neste navegador):', cur);
+      if (val !== null) {
+        localStorage.setItem('sparc_telemetry_gh_token', val.trim());
+        syncTelemetryFromCloud(true);
+      }
+    }
+
+    async function syncTelemetryFromCloud(interactive = false) {
+      const statusEl = document.getElementById('cloudSyncStatus');
+      if (statusEl) statusEl.innerText = '⏳ Sincronizando da nuvem...';
+      const token = getTelemetryToken();
+      const headers = { 'User-Agent': 'SPARC-Telemetry-Web' };
+      if (token) headers['Authorization'] = 'token ' + token;
+
+      try {
+        const res = await fetch('https://api.github.com/repos/Calcmann/repo/contents/telemetry/circuits_index.json?t=' + Date.now(), { headers });
+        if (!res.ok) {
+          if (statusEl) statusEl.innerText = res.status === 404 || res.status === 401 || res.status === 403
+            ? '⚠️ Nuvem: configure o Token (🔑)'
+            : '⚠️ Nuvem HTTP ' + res.status;
+          return;
+        }
+        const obj = await res.json();
+        let text = null;
+        if (obj.content) {
+          text = decodeURIComponent(escape(atob(obj.content.replace(/\s/g, ''))));
+        } else if (obj.download_url) {
+          const dl = await fetch(obj.download_url + '?t=' + Date.now());
+          if (dl.ok) text = await dl.text();
+        }
+        if (text) {
+          const cloudData = JSON.parse(text);
+          if (Array.isArray(cloudData)) {
+            RAW_DATA = cloudData;
+            populateFilterOptions();
+            applyFilters();
+            if (statusEl) statusEl.innerText = '🟢 Nuvem: ' + RAW_DATA.length + ' registro(s)';
+            return;
+          }
+        }
+        if (statusEl) statusEl.innerText = '⚠️ Nuvem: índice vazio';
+      } catch (err) {
+        if (statusEl) statusEl.innerText = '⚠️ Modo offline (cache local)';
+        if (interactive) console.warn('Erro ao sincronizar telemetria:', err);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('genDate').innerText = new Date().toLocaleString('pt-BR');
+      populateFilterOptions();
+      applyFilters();
+      syncTelemetryFromCloud(false);
+    });
+
+    function populateFilterOptions() {
+      const models = [...new Set(RAW_DATA.map(d => d.modeloEquipamento || 'Não Identificado'))].filter(Boolean).sort();
+      const modelSelect = document.getElementById('filterModel');
+      models.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.innerText = m;
+        modelSelect.appendChild(opt);
+      });
+
+      const clusters = [...new Set(RAW_DATA.map(d => d.clusterUf || 'N/A'))].filter(Boolean).sort();
+      const clusterSelect = document.getElementById('filterCluster');
+      clusters.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.innerText = c;
+        clusterSelect.appendChild(opt);
+      });
+    }
+
+    function applyFilters() {
+      const search = (document.getElementById('filterSearch').value || '').trim().toLowerCase();
+      const status = document.getElementById('filterStatus').value;
+      const model = document.getElementById('filterModel').value;
+      const cluster = document.getElementById('filterCluster').value;
+
+      filteredData = RAW_DATA.filter(item => {
+        if (status === 'SUCESSO' && !(item.statusFinal || '').toLowerCase().includes('sucesso')) return false;
+        if (status === 'FALHA' && !(item.statusFinal || '').toLowerCase().includes('falha')) return false;
+
+        if (model !== 'ALL' && (item.modeloEquipamento || 'Não Identificado') !== model) return false;
+        if (cluster !== 'ALL' && (item.clusterUf || 'N/A') !== cluster) return false;
+
+        if (search) {
+          const haystack = [
+            item.designacaoIp, item.clienteRazaoSocial, item.numeroOts,
+            item.tecnicoNome, item.tecnicoEmpresa, item.modeloEquipamento,
+            item.wanIp, item.clusterUf, item.serialNumber, item.activityId
+          ].map(s => (s || '').toLowerCase()).join(' ');
+
+          if (!haystack.includes(search)) return false;
+        }
+
+        return true;
+      });
+
+      updateKpis();
+      renderCharts();
+      renderTable();
+    }
+
+    function updateKpis() {
+      const total = filteredData.length;
+      const successes = filteredData.filter(d => (d.statusFinal || '').toLowerCase().includes('sucesso')).length;
+      const fails = total - successes;
+      const rate = total > 0 ? (successes / total * 100).toFixed(1) : '0.0';
+      const techs = new Set(filteredData.map(d => d.tecnicoNome).filter(Boolean)).size;
+
+      document.getElementById('kpiTotal').innerText = total;
+      document.getElementById('kpiSuccess').innerText = successes;
+      document.getElementById('kpiFail').innerText = fails;
+      document.getElementById('kpiRate').innerText = rate + '%';
+      document.getElementById('kpiTechs').innerText = techs;
+      document.getElementById('tableCount').innerText = `Exibindo ${total} de ${RAW_DATA.length} registros`;
+    }
+
+    function renderCharts() {
+      // 1. Timeline (Últimos 14 dias com atividades)
+      const dateMap = {};
+      filteredData.forEach(d => {
+        const dt = (d.timestampInicio || '').substring(0, 10);
+        if (!dt) return;
+        if (!dateMap[dt]) dateMap[dt] = { success: 0, fail: 0 };
+        if ((d.statusFinal || '').toLowerCase().includes('sucesso')) dateMap[dt].success++;
+        else dateMap[dt].fail++;
+      });
+      const dates = Object.keys(dateMap).sort().slice(-14);
+      const succData = dates.map(dt => dateMap[dt].success);
+      const failData = dates.map(dt => dateMap[dt].fail);
+
+      if (chartTimelineInstance) chartTimelineInstance.destroy();
+      const ctxTime = document.getElementById('chartTimeline').getContext('2d');
+      chartTimelineInstance = new Chart(ctxTime, {
+        type: 'bar',
+        data: {
+          labels: dates.map(d => {
+            const parts = d.split('-');
+            return parts.length === 3 ? `${parts[2]}/${parts[1]}` : d;
+          }),
+          datasets: [
+            { label: 'Sucesso', data: succData, backgroundColor: '#10b981', borderRadius: 4 },
+            { label: 'Falha', data: failData, backgroundColor: '#f43f5e', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#a1a1aa' } } },
+          scales: {
+            x: { stacked: true, grid: { color: '#27272a' }, ticks: { color: '#a1a1aa' } },
+            y: { stacked: true, grid: { color: '#27272a' }, ticks: { color: '#a1a1aa', stepSize: 1 } }
+          }
+        }
+      });
+
+      // 2. Funil de Gargalos (Falhas por Etapa)
+      const failStageMap = {};
+      filteredData.filter(d => !(d.statusFinal || '').toLowerCase().includes('sucesso')).forEach(d => {
+        const stage = d.etapaFalha || 'Não especificada / Timeout';
+        failStageMap[stage] = (failStageMap[stage] || 0) + 1;
+      });
+      const stages = Object.keys(failStageMap).sort((a,b) => failStageMap[b] - failStageMap[a]).slice(0, 7);
+      const stageCounts = stages.map(s => failStageMap[s]);
+
+      if (chartBottlenecksInstance) chartBottlenecksInstance.destroy();
+      const ctxBottle = document.getElementById('chartBottlenecks').getContext('2d');
+      chartBottlenecksInstance = new Chart(ctxBottle, {
+        type: 'bar',
+        data: {
+          labels: stages.length ? stages : ['Sem falhas registradas'],
+          datasets: [{
+            label: 'Ocorrências',
+            data: stages.length ? stageCounts : [0],
+            backgroundColor: '#fb7185',
+            borderRadius: 4
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { color: '#27272a' }, ticks: { color: '#a1a1aa', stepSize: 1 } },
+            y: { grid: { color: '#27272a' }, ticks: { color: '#f4f4f5', font: { size: 11 } } }
+          }
+        }
+      });
+
+      // 3. Distribuição por Modelo
+      const modelMap = {};
+      filteredData.forEach(d => {
+        const m = (d.modeloEquipamento || 'Não Identificado').split('(')[0].trim();
+        modelMap[m] = (modelMap[m] || 0) + 1;
+      });
+      const modelLabels = Object.keys(modelMap).sort((a,b) => modelMap[b] - modelMap[a]);
+      const modelCounts = modelLabels.map(m => modelMap[m]);
+
+      if (chartModelsInstance) chartModelsInstance.destroy();
+      const ctxMod = document.getElementById('chartModels').getContext('2d');
+      chartModelsInstance = new Chart(ctxMod, {
+        type: 'doughnut',
+        data: {
+          labels: modelLabels,
+          datasets: [{
+            data: modelCounts,
+            backgroundColor: ['#0284c7', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#64748b', '#14b8a6'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'right', labels: { color: '#a1a1aa', font: { size: 10 } } }
+          }
+        }
+      });
+
+      // 4. Ranking de Técnicos
+      const techMap = {};
+      filteredData.forEach(d => {
+        const t = d.tecnicoNome || 'Não Identificado';
+        techMap[t] = (techMap[t] || 0) + 1;
+      });
+      const techLabels = Object.keys(techMap).sort((a,b) => techMap[b] - techMap[a]).slice(0, 6);
+      const techCounts = techLabels.map(t => techMap[t]);
+
+      if (chartTechsInstance) chartTechsInstance.destroy();
+      const ctxTech = document.getElementById('chartTechs').getContext('2d');
+      chartTechsInstance = new Chart(ctxTech, {
+        type: 'bar',
+        data: {
+          labels: techLabels,
+          datasets: [{
+            label: 'Atividades Concluídas',
+            data: techCounts,
+            backgroundColor: '#38bdf8',
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { color: '#27272a' }, ticks: { color: '#a1a1aa' } },
+            y: { grid: { color: '#27272a' }, ticks: { color: '#a1a1aa', stepSize: 1 } }
+          }
+        }
+      });
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '';
+
+      if (filteredData.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; padding: 30px; color: #a1a1aa;">Nenhuma atividade encontrada com os filtros selecionados.</td></tr>';
+        return;
+      }
+
+      filteredData.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.style.cursor = 'pointer';
+        tr.onclick = () => openDetails(item);
+
+        const isSuccess = (item.statusFinal || '').toLowerCase().includes('sucesso');
+        const badgeClass = isSuccess ? 'badge-success' : 'badge-fail';
+        const badgeIcon = isSuccess ? '🟢' : '🔴';
+        const durMin = (item.duracaoSegundos ? (item.duracaoSegundos / 60).toFixed(1) + ' min' : '-');
+
+        const dateStr = item.timestampInicio ? new Date(item.timestampInicio).toLocaleString('pt-BR') : '-';
+
+        tr.innerHTML = `
+          <td>${dateStr}</td>
+          <td><strong>${item.designacaoIp || '-'}</strong></td>
+          <td>${item.clienteRazaoSocial || '-'}</td>
+          <td>${item.tecnicoNome || '-'}</td>
+          <td>${item.tecnicoEmpresa || '-'}</td>
+          <td>${item.clusterUf || '-'}</td>
+          <td>${item.modeloEquipamento || '-'}</td>
+          <td>${item.wanIp || '-'}</td>
+          <td><span class="badge ${badgeClass}">${badgeIcon} ${item.statusFinal || '-'}</span></td>
+          <td>${durMin}</td>
+          <td style="color: ${isSuccess ? '#a1a1aa' : '#fb7185'};">${item.etapaFalha || item.erroGeral || '-'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function openDetails(item) {
+      document.getElementById('modalTitle').innerText = `Circuito ${item.designacaoIp || 'N/A'} — ${item.clienteRazaoSocial || 'Cliente'}`;
+      const isSuccess = (item.statusFinal || '').toLowerCase().includes('sucesso');
+      const dateStr = item.timestampInicio ? new Date(item.timestampInicio).toLocaleString('pt-BR') : '-';
+
+      const html = `
+        <div class="detail-grid">
+          <div class="detail-item">
+            <div class="detail-label">Designação IP</div>
+            <div class="detail-value">${item.designacaoIp || '-'}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Status da Intervenção</div>
+            <div class="detail-value" style="color: ${isSuccess ? '#4ade80' : '#f87171'};">${item.statusFinal || '-'}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Cliente / Razão Social</div>
+            <div class="detail-value">${item.clienteRazaoSocial || '-'}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Número OTS</div>
+            <div class="detail-value">${item.numeroOts || '-'}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Técnico em Campo</div>
+            <div class="detail-value">${item.tecnicoNome || '-'} (${item.tecnicoEmpresa || 'Claro'})</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Cluster / UF</div>
+            <div class="detail-value">${item.clusterUf || '-'}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Modelo do Roteador</div>
+            <div class="detail-value">${item.modeloEquipamento || '-'}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Número de Série</div>
+            <div class="detail-value">${item.serialNumber || '-'}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">IP WAN / Gateway</div>
+            <div class="detail-value">${item.wanIp || '-'} / ${item.wanGateway || '-'}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">IP LAN</div>
+            <div class="detail-value">${item.lanIp || '-'}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Duração da Atividade</div>
+            <div class="detail-value">${item.duracaoSegundos ? (item.duracaoSegundos / 60).toFixed(1) + ' min (' + item.duracaoSegundos + 's)' : '-'}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Data e Hora</div>
+            <div class="detail-value">${dateStr}</div>
+          </div>
+        </div>
+
+        ${item.etapaFalha || item.erroGeral ? `
+          <div style="margin-top: 14px; background: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.3); border-radius: 8px; padding: 12px;">
+            <div style="font-size: 11px; font-weight: 700; color: #fb7185; text-transform: uppercase;">Diagnóstico de Falha / Gargalo</div>
+            <div style="font-size: 13px; font-weight: 700; color: #ffffff; margin-top: 4px;">${item.etapaFalha || 'Falha não atribuída a etapa específica'}</div>
+            <div style="font-size: 12px; color: #fca5a5; margin-top: 4px;">${item.erroGeral || 'Sem mensagem adicional de erro'}</div>
+          </div>
+        ` : ''}
+
+        <div style="margin-top: 14px; font-size: 10.5px; color: #71717a;">
+          Activity ID: <code>${item.activityId || '-'}</code> &bull; Machine GUID: <code>${item.machineGuid || '-'}</code>
+        </div>
+      `;
+
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalOverlay').style.display = 'flex';
+    }
+
+    function closeModal(e) {
+      if (!e || e.target.id === 'modalOverlay' || e.target.className === 'modal-close') {
+        document.getElementById('modalOverlay').style.display = 'none';
+      }
+    }
+
+    function exportFilteredToCsv() {
+      if (!filteredData.length) {
+        alert('Nenhum dado selecionado para exportação.');
+        return;
+      }
+      let csv = '\uFEFFDataHora;Designacao;Cliente;Tecnico;Empresa;Cluster;Modelo;WanIp;Status;DuracaoSeg;EtapaFalha;Erro\n';
+      filteredData.forEach(d => {
+        const row = [
+          d.timestampInicio || '', d.designacaoIp || '', d.clienteRazaoSocial || '',
+          d.tecnicoNome || '', d.tecnicoEmpresa || '', d.clusterUf || '',
+          d.modeloEquipamento || '', d.wanIp || '', d.statusFinal || '',
+          d.duracaoSegundos || '', d.etapaFalha || '', d.erroGeral || ''
+        ].map(s => '"' + String(s).replace(/"/g, '""') + '"').join(';');
+        csv += row + '\n';
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `SPARC_Telemetria_${new Date().toISOString().slice(0,10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+  </script>
+</body>
+</html>
