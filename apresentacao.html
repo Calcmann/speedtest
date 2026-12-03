@@ -291,6 +291,24 @@
       transition: transform 0.25s ease, border-color 0.25s ease;
     }
 
+    .flexibility-card {
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .flexibility-card:focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 4px;
+    }
+
+    .card-action-hint {
+      display: block;
+      margin-top: 14px;
+      color: var(--blue);
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+
     .card:hover {
       transform: translateY(-4px);
       border-color: rgba(255, 255, 255, 0.18);
@@ -594,6 +612,83 @@
     .value-measures strong { display: block; color: var(--text-main); margin-bottom: 3px; }
     .value-caveat { grid-column: 1 / -1; color: var(--text-dim); font-size: 0.82rem; line-height: 1.4; }
 
+    .platform-dialog {
+      width: min(94vw, 1500px);
+      max-width: none;
+      max-height: 92vh;
+      padding: 24px;
+      overflow-y: auto;
+      color: var(--text-main);
+      background: #0e121a;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 20px;
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.65);
+    }
+
+    .platform-dialog::backdrop {
+      background: rgba(3, 5, 9, 0.84);
+      backdrop-filter: blur(8px);
+    }
+
+    .platform-dialog-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .platform-dialog-header h2 {
+      margin-bottom: 6px;
+      font-size: clamp(1.5rem, 2.4vw, 2.2rem);
+    }
+
+    .platform-dialog-header h2::after { display: none; }
+    .platform-dialog-header p { color: var(--text-muted); line-height: 1.5; }
+
+    .platform-dialog-close {
+      flex: 0 0 auto;
+      padding: 9px 14px;
+      color: var(--text-main);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .platform-dialog-close:hover { background: var(--bg-card-hover); }
+
+    .platform-gallery {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .platform-shot {
+      min-width: 0;
+      padding: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+    }
+
+    .platform-shot h3 {
+      margin-bottom: 12px;
+      color: var(--text-main);
+      font-size: 1.15rem;
+    }
+
+    .platform-shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: min(66vh, 720px);
+      object-fit: contain;
+      background: #080a0f;
+      border-radius: 10px;
+    }
+
     @keyframes workflowStep {
       0%, 12%, 100% {
         opacity: 0.48;
@@ -661,6 +756,10 @@
       .screenshot-slide { padding: 82px 20px 88px; }
       .screenshot-frame { margin-top: 16px; padding: 6px; }
       .screenshot-frame img { max-height: 42vh; }
+      .platform-dialog { width: 96vw; max-height: 94vh; padding: 16px; }
+      .platform-dialog-header { gap: 12px; }
+      .platform-gallery { grid-template-columns: 1fr; }
+      .platform-shot img { height: min(62vh, 620px); }
       .value-panels,
       .value-models { grid-template-columns: 1fr; }
       .value-model + .value-model { border-left: 0; border-top: 1px solid var(--border-subtle); }
@@ -869,10 +968,11 @@
       </p>
 
       <div class="grid-3">
-        <div class="card">
+        <div class="card flexibility-card" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="platformDialog">
           <div class="card-tag">01. Flexibilidade</div>
           <div class="card-title">Bancada ou Campo</div>
           <p class="card-text">No notebook ou no SmartPhone, o SPARC estará pronto para a entrega dos serviços.</p>
+          <span class="card-action-hint">Clique para ver as versões Android e Windows</span>
         </div>
         <div class="card">
           <div class="card-tag">02. Disponibilidade</div>
@@ -1234,6 +1334,26 @@
     </section>
   </main>
 
+  <dialog class="platform-dialog" id="platformDialog" aria-labelledby="platformDialogTitle">
+    <div class="platform-dialog-header">
+      <div>
+        <h2 id="platformDialogTitle">SPARC em campo e na bancada</h2>
+        <p>As versões Android e Windows apoiam a preparação e a ativação dos equipamentos.</p>
+      </div>
+      <button class="platform-dialog-close" type="button" aria-label="Fechar imagens" onclick="closePlatformDialog()">Fechar ✕</button>
+    </div>
+    <div class="platform-gallery">
+      <figure class="platform-shot">
+        <h3>SPARC Mobile — Android</h3>
+        <img src="defesa/assets/sparc-android-prontidao-anonimizada.png" alt="Tela do SPARC Mobile para Android, com dados pessoais ocultados." />
+      </figure>
+      <figure class="platform-shot">
+        <h3>SPARC Windows</h3>
+        <img src="defesa/assets/sparc-windows-prontidao-anonimizada.png" alt="Tela do SPARC Windows, com dados de cliente, circuito e IPs ocultados." />
+      </figure>
+    </div>
+  </dialog>
+
   <footer class="bottom-nav">
     <div class="slide-counter" id="slideCounter">1 / 12</div>
     <div class="nav-buttons">
@@ -1246,7 +1366,26 @@
     const slides = document.querySelectorAll('.slide');
     const progressFill = document.getElementById('progressFill');
     const slideCounter = document.getElementById('slideCounter');
+    const platformDialog = document.getElementById('platformDialog');
+    const flexibilityCard = document.querySelector('.flexibility-card');
     let current = 0;
+
+    function openPlatformDialog() {
+      platformDialog.showModal();
+    }
+
+    function closePlatformDialog() {
+      platformDialog.close();
+      flexibilityCard.focus();
+    }
+
+    flexibilityCard.addEventListener('click', openPlatformDialog);
+    flexibilityCard.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openPlatformDialog();
+      }
+    });
 
     function updateSlide(index) {
       current = Math.max(0, Math.min(index, slides.length - 1));
@@ -1269,6 +1408,7 @@
     }
 
     document.addEventListener('keydown', (e) => {
+      if (platformDialog.open) return;
       if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
       if (e.key === 'ArrowLeft') prevSlide();
       if (e.key.toLowerCase() === 'f') {
