@@ -724,6 +724,9 @@
           <button class="nav-tab" id="navTabSubAdmins" onclick="switchTab('subadmins')">
             <span>🛡️</span> Sub-Administradores
           </button>
+          <button class="nav-tab" onclick="switchTab('tickets')">
+            <span>🎫</span> Tickets
+          </button>
           <button class="nav-tab" onclick="switchTab('settings')">
             <span>⚙️</span> Configurações
           </button>
@@ -1107,6 +1110,43 @@
                 </tr>
               </thead>
               <tbody id="subTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ABA TICKETS & SUGESTÕES ================= -->
+      <section id="tab-tickets" class="tab-content">
+        <div class="table-card">
+          <div class="table-header">
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+              <h3 style="margin:0;">🎫 Chamados &amp; Sugestões de Campo</h3>
+              <select id="filterTicketType" class="filter-select" onchange="renderTicketsTable()">
+                <option value="ALL">Todos os Tipos</option>
+                <option value="Erro em Campo">Erro em Campo</option>
+                <option value="Modelo / Firmware">Modelo / Firmware</option>
+                <option value="Sugestão">Sugestão</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-secondary" onclick="fetchRemoteTicketsAsync(true)" style="font-size:12px; padding:6px 12px;">🔄 Atualizar Tickets</button>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Ticket</th>
+                  <th>Tipo</th>
+                  <th>Assunto</th>
+                  <th>Operador / Máquina</th>
+                  <th>Modelo / Versão</th>
+                  <th>Log</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="ticketsTableBody">
+                <tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-muted);">Clique em Atualizar Tickets ou aguarde a sincronização.</td></tr>
+              </tbody>
             </table>
           </div>
         </div>
@@ -4896,6 +4936,102 @@
       return new TextDecoder('utf-8').decode(bytes).replace(/^\uFEFF/, '');
     }
 
+    let RAW_TICKETS = [];
+
+    async function fetchRemoteTicketsAsync(interactive = false) {
+      const token = getActiveGitHubToken();
+      if (!token) return;
+      try {
+        const ghHeaders = { 'Authorization': 'token ' + token, 'User-Agent': 'SPARC-Admin-Web' };
+        const res = await fetch('https://api.github.com/repos/Calcmann/repo/contents/tickets?t=' + Date.now(), {
+          headers: ghHeaders, cache: 'no-store'
+        });
+        if (!res.ok) {
+          RAW_TICKETS = [];
+          renderTicketsTable();
+          return;
+        }
+        const files = (await res.json()).filter(f => f.name && f.name.endsWith('.json')).sort((a, b) => b.name.localeCompare(a.name)).slice(0, 50);
+        const loaded = [];
+        for (const f of files) {
+          try {
+            const fRes = await fetch(f.url, { headers: ghHeaders, cache: 'no-store' });
+            if (!fRes.ok) continue;
+            const fObj = await fRes.json();
+            if (fObj.content) {
+              loaded.push(JSON.parse(decodeGitHubBase64Utf8(fObj.content)));
+            }
+          } catch { }
+        }
+        RAW_TICKETS = loaded;
+        renderTicketsTable();
+        if (interactive) showToast(`Tickets atualizados (${RAW_TICKETS.length}).`);
+      } catch (err) {
+        console.warn('Tickets sync error:', err);
+      }
+    }
+
+    function renderTicketsTable() {
+      const tbody = document.getElementById('ticketsTableBody');
+      if (!tbody) return;
+      const filterType = document.getElementById('filterTicketType')?.value || 'ALL';
+      const list = RAW_TICKETS.filter(t => filterType === 'ALL' || (t.Tipo || t.tipo) === filterType);
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-muted);">Nenhum chamado ou sugestão encontrado.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map((t, idx) => {
+        const dt = t.Timestamp ? new Date(t.Timestamp).toLocaleString('pt-BR') : '-';
+        const id = t.TicketId || '-';
+        const tipo = t.Tipo || '-';
+        const assunto = (t.Assunto || '').replace(/</g, '&lt;');
+        const op = `${t.TecnicoNome || '-'} / ${t.MachineDisplayId || '-'}`;
+        const mod = `${t.ModeloEquipamento || 'N/A'} (${t.VersaoSparc || '-'})`;
+        const hasLog = !!(t.LogAnexado && t.LogAnexado.length > 0);
+        return `<tr>
+          <td>${dt}</td>
+          <td><code>${id}</code></td>
+          <td><span class="badge ${tipo.includes('Erro') ? 'badge-fail' : 'badge-success'}">${tipo}</span></td>
+          <td><strong>${assunto}</strong></td>
+          <td>${op}</td>
+          <td>${mod}</td>
+          <td>${hasLog ? '📎 Sim' : 'Não'}</td>
+          <td><button class="btn btn-dark" style="padding:4px 8px; font-size:11px;" onclick="viewTicketDetails('${id}')">🔍 Abrir</button></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function viewTicketDetails(ticketId) {
+      const t = RAW_TICKETS.find(x => x.TicketId === ticketId);
+      if (!t) return;
+      const modal = document.getElementById('activityModal');
+      const title = document.getElementById('modalTitle');
+      const body = document.getElementById('modalBody');
+      if (!modal || !title || !body) {
+        alert(`${t.Assunto}\n\n${t.Descricao}`);
+        return;
+      }
+      title.innerText = `🎫 Ticket #${t.TicketId} — ${t.Tipo}`;
+      _currentModalLogText = t.LogAnexado || 'Nenhum log anexado.';
+      _currentModalLogName = `ticket_${t.TicketId}.log`;
+      body.innerHTML = `
+        <div class="detail-grid">
+          <div class="detail-item"><span class="detail-label">Assunto</span><span class="detail-value">${(t.Assunto || '').replace(/</g, '&lt;')}</span></div>
+          <div class="detail-item"><span class="detail-label">Operador / Máquina</span><span class="detail-value">${t.TecnicoNome || '-'} / ${t.MachineDisplayId || '-'}</span></div>
+          <div class="detail-item"><span class="detail-label">Modelo / Versão</span><span class="detail-value">${t.ModeloEquipamento || 'N/A'} (${t.VersaoSparc || '-'})</span></div>
+          <div class="detail-item"><span class="detail-label">Data</span><span class="detail-value">${t.Timestamp ? new Date(t.Timestamp).toLocaleString('pt-BR') : '-'}</span></div>
+        </div>
+        <div style="margin-top:14px;">
+          <div class="detail-label" style="margin-bottom:6px;">Descrição</div>
+          <div style="background:#09090b; border:1px solid #27272a; border-radius:8px; padding:12px; white-space:pre-wrap; color:#f4f4f5; font-size:13px;">${(t.Descricao || '').replace(/</g, '&lt;')}</div>
+        </div>
+        <div style="margin-top:14px;">
+          <div class="detail-label" style="margin-bottom:6px;">Log Anexado</div>
+          <pre style="background:#09090b; border:1px solid #27272a; border-radius:8px; padding:12px; max-height:260px; overflow:auto; color:#a1a1aa; font-size:12px;">${_currentModalLogText.replace(/</g, '&lt;')}</pre>
+        </div>`;
+      modal.style.display = 'flex';
+    }
+
     async function syncCloudData(interactive = false) {
       const token = getActiveGitHubToken();
       if (!token) {
@@ -4963,6 +5099,9 @@
           console.warn('Telemetry sync error:', eTel);
           if (interactive) showToast('Falha ao carregar telemetria da nuvem.');
         }
+
+        // 4. Busca tickets e sugestões enviados pelo SPARC Desktop
+        await fetchRemoteTicketsAsync(false);
 
         if (interactive) showToast(`Sincronização concluída! (${RAW_TELEMETRY.length} registros de telemetria)`);
       } catch (e) {
