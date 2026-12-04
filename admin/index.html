@@ -786,7 +786,7 @@
         <div class="filter-panel">
           <div class="filter-group search-box">
             <label>Busca Inteligente</label>
-            <input type="text" id="filterTelSearch" class="filter-input" placeholder="Designação, Cliente, Técnico, OTS, Modelo, IP WAN..." oninput="applyTelemetryFilters()">
+            <input type="text" id="filterTelSearch" name="sparc_tel_search_nofill" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" class="filter-input" placeholder="Designação, Cliente, Técnico, OTS, Modelo, IP WAN..." oninput="applyTelemetryFilters()">
           </div>
           <div class="filter-group">
             <label>Status</label>
@@ -862,12 +862,12 @@
             <table>
               <thead>
                 <tr>
-                  <th>Data / Hora</th>
+                  <th style="cursor:pointer; user-select:none;" onclick="sortTelemetryBy('date')" title="Ordenar por Data / Hora">Data / Hora <span id="sortIcon-date" style="color:var(--sky-light);">▼</span></th>
                   <th>Designação IP</th>
-                  <th>Cliente / Razão Social</th>
+                  <th style="cursor:pointer; user-select:none;" onclick="sortTelemetryBy('client')" title="Ordenar por Cliente">Cliente / Razão Social <span id="sortIcon-client" style="opacity:0.5;">⇅</span></th>
                   <th>Técnico</th>
                   <th>Empresa</th>
-                  <th>Modelo Roteador</th>
+                  <th style="cursor:pointer; user-select:none;" onclick="sortTelemetryBy('model')" title="Ordenar por Modelo de Roteador">Modelo Roteador <span id="sortIcon-model" style="opacity:0.5;">⇅</span></th>
                   <th>IP WAN</th>
                   <th>Status</th>
                   <th>Duração</th>
@@ -3132,6 +3132,8 @@
     // 1. MÓDULO DE TELEMETRIA OPERACIONAL
     // ==========================================
     let filteredTelemetry = [];
+    let telSortCol = 'date';
+    let telSortDir = 'desc';
     let chartTimelineObj = null;
     let chartBottlenecksObj = null;
     let chartModelsObj = null;
@@ -3198,9 +3200,50 @@
         return true;
       });
 
+      filteredTelemetry.sort((a, b) => {
+        let cmp = 0;
+        if (telSortCol === 'date') {
+          const da = new Date(a.TimestampInicio || a.timestampInicio || 0).getTime() || 0;
+          const db = new Date(b.TimestampInicio || b.timestampInicio || 0).getTime() || 0;
+          cmp = da - db;
+        } else if (telSortCol === 'client') {
+          const ca = (a.ClienteRazaoSocial || a.clienteRazaoSocial || '').toLowerCase();
+          const cb = (b.ClienteRazaoSocial || b.clienteRazaoSocial || '').toLowerCase();
+          cmp = ca.localeCompare(cb, 'pt-BR');
+        } else if (telSortCol === 'model') {
+          const ma = (a.ModeloEquipamento || a.modeloEquipamento || '').toLowerCase();
+          const mb = (b.ModeloEquipamento || b.modeloEquipamento || '').toLowerCase();
+          cmp = ma.localeCompare(mb, 'pt-BR');
+        }
+        return telSortDir === 'asc' ? cmp : -cmp;
+      });
+
       renderTelemetryKpis();
       renderTelemetryTable();
       initCharts();
+    }
+
+    function sortTelemetryBy(col) {
+      if (telSortCol === col) {
+        telSortDir = telSortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        telSortCol = col;
+        telSortDir = col === 'date' ? 'desc' : 'asc';
+      }
+      ['date', 'client', 'model'].forEach(k => {
+        const icon = document.getElementById('sortIcon-' + k);
+        if (!icon) return;
+        if (k === telSortCol) {
+          icon.textContent = telSortDir === 'asc' ? '▲' : '▼';
+          icon.style.opacity = '1';
+          icon.style.color = 'var(--sky-light)';
+        } else {
+          icon.textContent = '⇅';
+          icon.style.opacity = '0.5';
+          icon.style.color = '';
+        }
+      });
+      applyTelemetryFilters();
     }
 
     function renderTelemetryKpis() {
@@ -5019,9 +5062,9 @@
     function viewTicketDetails(ticketId) {
       const t = RAW_TICKETS.find(x => x.TicketId === ticketId);
       if (!t) return;
-      const modal = document.getElementById('activityModal');
-      const title = document.getElementById('modalTitle');
-      const body = document.getElementById('modalBody');
+      const modal = document.getElementById('modalActivity');
+      const title = document.getElementById('modalActTitle');
+      const body = document.getElementById('modalActBody');
       if (!modal || !title || !body) {
         alert(`${t.Assunto}\n\n${t.Descricao}`);
         return;
@@ -5030,19 +5073,17 @@
       _currentModalLogText = t.LogAnexado || 'Nenhum log anexado.';
       _currentModalLogName = `ticket_${t.TicketId}.log`;
       body.innerHTML = `
-        <div class="detail-grid">
-          <div class="detail-item"><span class="detail-label">Assunto</span><span class="detail-value">${(t.Assunto || '').replace(/</g, '&lt;')}</span></div>
-          <div class="detail-item"><span class="detail-label">Operador / Máquina</span><span class="detail-value">${t.TecnicoNome || '-'} / ${t.MachineDisplayId || '-'}</span></div>
-          <div class="detail-item"><span class="detail-label">Modelo / Versão</span><span class="detail-value">${t.ModeloEquipamento || 'N/A'} (${t.VersaoSparc || '-'})</span></div>
-          <div class="detail-item"><span class="detail-label">Data</span><span class="detail-value">${t.Timestamp ? new Date(t.Timestamp).toLocaleString('pt-BR') : '-'}</span></div>
+        <div class="detail-item"><div class="detail-label">Assunto</div><div class="detail-value">${(t.Assunto || '').replace(/</g, '&lt;')}</div></div>
+        <div class="detail-item"><div class="detail-label">Operador / Máquina</div><div class="detail-value">${t.TecnicoNome || '-'} / ${t.MachineDisplayId || '-'}</div></div>
+        <div class="detail-item"><div class="detail-label">Modelo / Versão</div><div class="detail-value">${t.ModeloEquipamento || 'N/A'} (${t.VersaoSparc || '-'})</div></div>
+        <div class="detail-item"><div class="detail-label">Data</div><div class="detail-value">${t.Timestamp ? new Date(t.Timestamp).toLocaleString('pt-BR') : '-'}</div></div>
+        <div class="detail-item" style="grid-column: 1 / -1;">
+          <div class="detail-label">Descrição</div>
+          <div class="detail-value" style="white-space:pre-wrap; font-weight:500;">${(t.Descricao || '').replace(/</g, '&lt;')}</div>
         </div>
-        <div style="margin-top:14px;">
-          <div class="detail-label" style="margin-bottom:6px;">Descrição</div>
-          <div style="background:#09090b; border:1px solid #27272a; border-radius:8px; padding:12px; white-space:pre-wrap; color:#f4f4f5; font-size:13px;">${(t.Descricao || '').replace(/</g, '&lt;')}</div>
-        </div>
-        <div style="margin-top:14px;">
-          <div class="detail-label" style="margin-bottom:6px;">Log Anexado</div>
-          <pre style="background:#09090b; border:1px solid #27272a; border-radius:8px; padding:12px; max-height:260px; overflow:auto; color:#a1a1aa; font-size:12px;">${_currentModalLogText.replace(/</g, '&lt;')}</pre>
+        <div class="detail-item" style="grid-column: 1 / -1;">
+          <div class="detail-label">Log Anexado</div>
+          <pre style="background:#09090b; border:1px solid #27272a; border-radius:8px; padding:12px; max-height:260px; overflow:auto; color:#a1a1aa; font-size:12px; margin-top:6px;">${_currentModalLogText.replace(/</g, '&lt;')}</pre>
         </div>`;
       modal.style.display = 'flex';
     }
