@@ -1236,11 +1236,11 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    #opportunitiesGrid .card {
+    .selectable-grid .card {
       cursor: pointer;
     }
 
-    #opportunitiesGrid .card.highlight .card-tag {
+    .selectable-grid .card.highlight .card-tag {
       color: var(--emerald);
     }
   </style>
@@ -1288,19 +1288,19 @@
         Solução autônoma da CLARO no apoio às Ativações, VU e Manutenções de campo.
       </p>
 
-      <div class="grid-3">
-        <div class="card flexibility-card" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="platformDialog">
+      <div class="grid-3 selectable-grid">
+        <div class="card highlight flexibility-card" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="platformDialog">
           <div class="card-tag">01. Flexibilidade</div>
           <div class="card-title">Bancada ou Campo</div>
           <p class="card-text">No notebook ou no SmartPhone, o SPARC estará pronto para a entrega dos serviços.</p>
           <span class="card-action-hint">Clique para ver as versões Android e Windows</span>
         </div>
-        <div class="card">
+        <div class="card" tabindex="0">
           <div class="card-tag">02. Disponibilidade</div>
           <div class="card-title">Zero Licenças</div>
           <p class="card-text">Sem taxas de cobranças e licenças, a ativação é na hora e cada cluster administra as cópias das suas equipes.</p>
         </div>
-        <div class="card">
+        <div class="card" tabindex="0">
           <div class="card-tag">03. Agilidade</div>
           <div class="card-title">Evolução Colaborativa</div>
           <p class="card-text">Suporte a novos modelos e implementações ágeis, sem filas de fornecedor, desenvolvido com as regionais.</p>
@@ -1314,18 +1314,18 @@
       <h2>Como a Ferramenta Funciona</h2>
       <p class="subtitle">Esteira automatizada em 3 passos principais: da detecção do hardware à atualização homologada.</p>
 
-      <div class="grid-3">
-        <div class="card">
+      <div class="grid-3 selectable-grid">
+        <div class="card highlight" tabindex="0">
           <div class="card-tag">Passo P1</div>
           <div class="card-title">Detecção Automática</div>
           <p class="card-text">Identifica automaticamente o fabricante e o modelo do equipamento conectado na porta serial.</p>
         </div>
-        <div class="card highlight">
-          <div class="card-tag" style="color: var(--emerald);">Passo P2</div>
+        <div class="card" tabindex="0">
+          <div class="card-tag">Passo P2</div>
           <div class="card-title">Leitura Inteligente</div>
           <p class="card-text">Importa a ficha técnica (SAIP em PDF/TXT) com <strong>100% de precisão e zero digitação</strong>.</p>
         </div>
-        <div class="card">
+        <div class="card" tabindex="0">
           <div class="card-tag">Passo P3</div>
           <div class="card-title">Seleção de Firmwares</div>
           <p class="card-text">Servidor nativo para atualização dos equipamentos com a versão homologada, via online ou cache local.</p>
@@ -1615,7 +1615,7 @@
       <h2>Oportunidades Além da Economia de Licenças</h2>
       <p class="subtitle">Alavancas práticas para reduzir custos operacionais, reaproveitar equipamentos e acelerar novas frentes.</p>
 
-      <div class="grid-2" id="opportunitiesGrid">
+      <div class="grid-2 selectable-grid" id="opportunitiesGrid">
         <div class="card highlight" tabindex="0">
           <div class="card-tag">01. Renegociação de OS</div>
           <div class="card-title">Redução de Escopo com Parceiras</div>
@@ -1856,18 +1856,20 @@
       });
     });
 
-    const oppCards = document.querySelectorAll('#opportunitiesGrid .card');
-    function selectOpportunityCard(selectedCard) {
-      oppCards.forEach(c => c.classList.remove('highlight'));
-      selectedCard.classList.add('highlight');
-    }
-    oppCards.forEach(card => {
-      card.addEventListener('click', () => selectOpportunityCard(card));
-      card.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          selectOpportunityCard(card);
-        }
+    document.querySelectorAll('.selectable-grid').forEach(grid => {
+      const cards = grid.querySelectorAll('.card');
+      const selectCard = (selectedCard) => {
+        cards.forEach(c => c.classList.remove('highlight'));
+        selectedCard.classList.add('highlight');
+      };
+      cards.forEach(card => {
+        card.addEventListener('click', () => selectCard(card));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectCard(card);
+          }
+        });
       });
     });
 
