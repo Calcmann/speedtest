@@ -1733,17 +1733,17 @@
           <div class="workflow-step is-active" data-step="0" onclick="selectWorkflowStep(0)">
             <span class="workflow-step-number">ETAPA 01 <span class="workflow-step-badge">Ativo</span></span>
             <strong>Conectar</strong>
-            <span>Console serial e equipamento identificados.</span>
+            <span>Seleção da porta COM Serial e identificação automática do equipamento.</span>
           </div>
           <div class="workflow-step" data-step="1" onclick="selectWorkflowStep(1)">
             <span class="workflow-step-number">ETAPA 02 <span class="workflow-step-badge">Fila</span></span>
             <strong>Preparar</strong>
-            <span>Configuração anterior avaliada e equipamento preparado.</span>
+            <span>Leitura da ficha técnica do serviço com carregamento das informações.</span>
           </div>
           <div class="workflow-step" data-step="2" onclick="selectWorkflowStep(2)">
             <span class="workflow-step-number">ETAPA 03 <span class="workflow-step-badge">Fila</span></span>
-            <strong>Homologar</strong>
-            <span>Firmware compatível selecionado quando necessário.</span>
+            <strong>Atualização</strong>
+            <span>Seleção automática (versão padrão homologada) ou manual do firmware.</span>
           </div>
           <div class="workflow-step" data-step="3" onclick="selectWorkflowStep(3)">
             <span class="workflow-step-number">ETAPA 04 <span class="workflow-step-badge">Fila</span></span>
@@ -1752,8 +1752,8 @@
           </div>
           <div class="workflow-step" data-step="4" onclick="selectWorkflowStep(4)">
             <span class="workflow-step-number">ETAPA 05 <span class="workflow-step-badge">Fila</span></span>
-            <strong>Validar</strong>
-            <span>Link e conectividade conferidos antes dos testes.</span>
+            <strong>Teste</strong>
+            <span>Avaliação da conectividade e aferição da largura de banda.</span>
           </div>
           <div class="workflow-step" data-step="5" onclick="selectWorkflowStep(5)">
             <span class="workflow-step-number">ETAPA 06 <span class="workflow-step-badge">Fila</span></span>
@@ -2322,11 +2322,11 @@
     // ESTEIRA ANIMADA INTERATIVA (SLIDE 3)
     // ==========================================
     const workflowConsoleLogs = [
-      { tag: '[ETAPA 01]', msg: 'USB-Serial detectado @ 9600 bps → Modelo e fabricante identificados automaticamente' },
-      { tag: '[ETAPA 02]', msg: 'Configuração anterior avaliada → Zeramento seguro / acesso privilegiado validado' },
-      { tag: '[ETAPA 03]', msg: 'Versão de firmware verificada → Imagem homologada selecionada no cache local' },
+      { tag: '[ETAPA 01]', msg: 'Porta COM Serial selecionada @ 9600 bps → Equipamento identificado automaticamente' },
+      { tag: '[ETAPA 02]', msg: 'Ficha técnica do serviço carregada → Parâmetros SAIP validados sem digitação' },
+      { tag: '[ETAPA 03]', msg: 'Firmware homologado selecionado automaticamente (ou escolha manual) no cache local' },
       { tag: '[ETAPA 04]', msg: 'Ficha SAIP importada → IPs, rotas, BGP/interfaces aplicados com 0% de digitação' },
-      { tag: '[ETAPA 05]', msg: 'Link WAN e conectividade testados → Y.1564 / SpeedTest em conformidade' },
+      { tag: '[ETAPA 05]', msg: 'Conectividade e largura de banda testadas → SpeedTest em conformidade' },
       { tag: '[ETAPA 06]', msg: 'Telemetria, log completo e comprovante registrados no SPARC Admin' }
     ];
     let workflowStepIdx = 0;
