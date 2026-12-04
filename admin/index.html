@@ -354,6 +354,7 @@
 
     .kpi-total::before { background: var(--sky); }
     .kpi-success::before { background: var(--emerald); }
+    .kpi-bench::before { background: #38bdf8; }
     .kpi-fail::before { background: var(--rose); }
     .kpi-rate::before { background: var(--purple); }
     .kpi-tech::before { background: var(--amber); }
@@ -540,6 +541,8 @@
     }
 
     .badge-success { background: var(--emerald-bg); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-bench { background: rgba(14, 165, 233, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-cancel { background: rgba(113, 113, 122, 0.2); color: #d4d4d8; border: 1px solid rgba(161, 161, 170, 0.35); }
     .badge-fail { background: var(--rose-bg); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.3); }
     .badge-pending { background: var(--amber-bg); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
     .badge-blocked { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
@@ -750,19 +753,24 @@
             <div class="kpi-sub"><span>📋</span> Circuitos auditados em campo</div>
           </div>
           <div class="kpi-card kpi-success">
-            <div class="kpi-title">Homologados com Sucesso</div>
+            <div class="kpi-title">Homologados em Campo</div>
             <div class="kpi-value" id="kpiSuccess">0</div>
-            <div class="kpi-sub"><span style="color: var(--emerald);">🟢</span> Ativações concluídas 100%</div>
+            <div class="kpi-sub"><span style="color: var(--emerald);">🟢</span> Ativações 100% com WAN</div>
+          </div>
+          <div class="kpi-card kpi-bench">
+            <div class="kpi-title">Preparados em Bancada</div>
+            <div class="kpi-value" id="kpiBench" style="color: #38bdf8;">0</div>
+            <div class="kpi-sub"><span>🧪</span> Provisionados sem link WAN</div>
           </div>
           <div class="kpi-card kpi-fail">
-            <div class="kpi-title">Falhas / Gargalos</div>
+            <div class="kpi-title">Falhas Técnicas Reais</div>
             <div class="kpi-value" id="kpiFail">0</div>
-            <div class="kpi-sub"><span style="color: var(--rose);">🔴</span> Interrupções registradas</div>
+            <div class="kpi-sub"><span style="color: var(--rose);">🔴</span> Erros (excl. cancelados/bancada)</div>
           </div>
           <div class="kpi-card kpi-rate">
-            <div class="kpi-title">Taxa First Time Right</div>
+            <div class="kpi-title">Taxa de Êxito Operacional</div>
             <div class="kpi-value" id="kpiRate">0.0%</div>
-            <div class="kpi-sub"><span>🎯</span> Homologação de primeira</div>
+            <div class="kpi-sub"><span>🎯</span> Campo + Bancada (s/ cancelados)</div>
           </div>
           <div class="kpi-card kpi-tech">
             <div class="kpi-title">Técnicos Ativos</div>
@@ -781,8 +789,10 @@
             <label>Status</label>
             <select id="filterTelStatus" class="filter-select" onchange="applyTelemetryFilters()">
               <option value="ALL">Todos os Status</option>
-              <option value="SUCESSO">🟢 Sucesso</option>
-              <option value="FALHA">🔴 Falha</option>
+              <option value="SUCESSO">🟢 Sucesso (Campo)</option>
+              <option value="BANCADA">🧪 Bancada (Preparado)</option>
+              <option value="FALHA">🔴 Falha Técnica</option>
+              <option value="CANCELADO">⚪ Cancelado</option>
             </select>
           </div>
           <div class="filter-group">
@@ -2972,6 +2982,8 @@
         if (!CURRENT_USER || CURRENT_USER.role === 'GlobalAdmin') {
           initSubAdminsView();
         }
+        // Sincroniza automaticamente os dados da nuvem (Telemetria, Dispositivos, Sub-Admins) ao abrir/logar
+        syncCloudData(false);
       } else {
         CURRENT_USER = null;
         document.getElementById('loginView').style.display = 'flex';
@@ -3080,15 +3092,36 @@
       applyTelemetryFilters();
     }
 
+    function normalizeTelemetryStatus(r) {
+      const raw = (r.StatusFinal || r.statusFinal || '').trim().toUpperCase();
+      const err = (r.ErroGeral || r.erroGeral || '').trim().toUpperCase();
+      const isBench = !!(r.IsModoBancada || r.isModoBancada || (r.ModoExecucao || r.modoExecucao || '').trim().toUpperCase() === 'BANCADA');
+      if (isBench || raw.includes('BANCADA')) return 'BANCADA';
+      if (raw.includes('CANCELADO') || err.includes('CANCELADO PELO OPERADOR')) return 'CANCELADO';
+      if (raw.includes('SUCESSO')) return 'SUCESSO';
+      return 'FALHA';
+    }
+
+    function inferFailureStage(r) {
+      const explicit = r.EtapaFalha || r.etapaFalha;
+      if (explicit && explicit !== '-' && explicit !== 'N/A') return explicit;
+      const err = (r.ErroGeral || r.erroGeral || '').toLowerCase();
+      if (err.includes('com') && (err.includes('denied') || err.includes('uso') || err.includes('fechada'))) return 'Porta Serial / COM';
+      if (err.includes('enable') || err.includes('senha')) return 'Autenticação / Senha';
+      if (err.includes('bios') || err.includes('fortibootloader')) return 'Acesso BIOS / Bootloader';
+      if (err.includes('tftp')) return 'Transferência Firmware TFTP';
+      if (err.includes('reload') || err.includes('inicialização') || err.includes('tempo esgotado')) return 'Boot / Timeout Pós-Reload';
+      return 'Erro Não Especificado';
+    }
+
     function applyTelemetryFilters() {
       const q = document.getElementById('filterTelSearch')?.value.toLowerCase().trim() || '';
       const status = document.getElementById('filterTelStatus')?.value || 'ALL';
       const model = document.getElementById('filterTelModel')?.value || 'ALL';
 
       filteredTelemetry = RAW_TELEMETRY.filter(r => {
-        const rStatus = (r.StatusFinal || r.statusFinal || '').toUpperCase();
-        if (status === 'SUCESSO' && !rStatus.includes('SUCESSO')) return false;
-        if (status === 'FALHA' && !rStatus.includes('FALHA')) return false;
+        const rStatus = normalizeTelemetryStatus(r);
+        if (status !== 'ALL' && rStatus !== status) return false;
 
         const rModel = r.ModeloEquipamento || r.modeloEquipamento || '';
         if (model !== 'ALL' && rModel !== model) return false;
@@ -3117,13 +3150,18 @@
 
     function renderTelemetryKpis() {
       const total = filteredTelemetry.length;
-      const success = filteredTelemetry.filter(r => (r.StatusFinal || r.statusFinal || '').toUpperCase().includes('SUCESSO')).length;
-      const fail = total - success;
-      const rate = total > 0 ? ((success / total) * 100).toFixed(1) : '0.0';
+      const success = filteredTelemetry.filter(r => normalizeTelemetryStatus(r) === 'SUCESSO').length;
+      const bench = filteredTelemetry.filter(r => normalizeTelemetryStatus(r) === 'BANCADA').length;
+      const cancel = filteredTelemetry.filter(r => normalizeTelemetryStatus(r) === 'CANCELADO').length;
+      const fail = filteredTelemetry.filter(r => normalizeTelemetryStatus(r) === 'FALHA').length;
+      const validTotal = Math.max(0, total - cancel);
+      const rate = validTotal > 0 ? (((success + bench) / validTotal) * 100).toFixed(1) : '0.0';
       const techs = new Set(filteredTelemetry.map(r => r.TecnicoNome || r.tecnicoNome).filter(Boolean)).size;
 
       document.getElementById('kpiTotal').innerText = total;
       document.getElementById('kpiSuccess').innerText = success;
+      const kpiBenchEl = document.getElementById('kpiBench');
+      if (kpiBenchEl) kpiBenchEl.innerText = bench;
       document.getElementById('kpiFail').innerText = fail;
       document.getElementById('kpiRate').innerText = rate + '%';
       document.getElementById('kpiTechs').innerText = techs;
@@ -3151,13 +3189,18 @@
         const emp = r.TecnicoEmpresa || r.tecnicoEmpresa || 'Claro S.A.';
         const mod = r.ModeloEquipamento || r.modeloEquipamento || 'N/A';
         const wan = r.WanIp || r.wanIp || 'N/A';
-        const status = r.StatusFinal || r.statusFinal || 'N/A';
         const dur = (r.DuracaoSegundos || r.duracaoSegundos || 0) + 's';
-        const etapa = r.EtapaFalha || r.etapaFalha || '-';
 
-        const isOk = status.toUpperCase().includes('SUCESSO');
-        const badgeClass = isOk ? 'badge-success' : 'badge-fail';
-        const badgeText = isOk ? '✓ Sucesso' : '✗ Falha';
+        const normStatus = normalizeTelemetryStatus(r);
+        const badgeClass = normStatus === 'SUCESSO' ? 'badge-success'
+                         : normStatus === 'BANCADA' ? 'badge-bench'
+                         : normStatus === 'CANCELADO' ? 'badge-cancel'
+                         : 'badge-fail';
+        const badgeText = normStatus === 'SUCESSO' ? '✓ Sucesso'
+                        : normStatus === 'BANCADA' ? '🧪 Bancada'
+                        : normStatus === 'CANCELADO' ? '⚪ Cancelado'
+                        : '✗ Falha';
+        const etapa = normStatus === 'FALHA' ? inferFailureStage(r) : (normStatus === 'BANCADA' ? 'Sem link WAN (Bancada)' : '-');
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
@@ -3170,7 +3213,7 @@
           <td><code>${wan}</code></td>
           <td><span class="badge ${badgeClass}">${badgeText}</span></td>
           <td>${dur}</td>
-          <td style="color: ${isOk ? 'var(--text-muted)' : '#fb7185'};">${etapa}</td>
+          <td style="color: ${normStatus === 'FALHA' ? '#fb7185' : 'var(--text-muted)'};">${etapa}</td>
           <td>
             <button class="btn btn-dark" style="padding: 4px 8px; font-size: 11px;" onclick="openActivityDetails('${id}')">🔍 Detalhes</button>
           </td>
@@ -3222,12 +3265,11 @@
         });
       }
 
-      // 2. Bottlenecks Chart
+      // 2. Bottlenecks Chart (apenas falhas técnicas reais, sem bancada/cancelamentos)
       const botMap = {};
       filteredTelemetry.forEach(r => {
-        const isOk = (r.StatusFinal || r.statusFinal || '').toUpperCase().includes('SUCESSO');
-        if (!isOk) {
-          const e = r.EtapaFalha || r.etapaFalha || 'Erro Não Especificado';
+        if (normalizeTelemetryStatus(r) === 'FALHA') {
+          const e = inferFailureStage(r);
           botMap[e] = (botMap[e] || 0) + 1;
         }
       });
@@ -3334,9 +3376,110 @@
       }
     }
 
+    let _currentModalLogText = '';
+    let _currentModalLogName = 'sessao.log';
+
+    async function fetchRepoFileText(remotePath) {
+      if (!remotePath) return null;
+      const cleanPath = remotePath.replace(/^\/+/, '');
+      const token = typeof getActiveGitHubToken === 'function' ? getActiveGitHubToken() : '';
+      const headers = { 'User-Agent': 'SPARC-Admin-Web' };
+      if (token) headers['Authorization'] = 'token ' + token;
+
+      const res = await fetch(`https://api.github.com/repos/Calcmann/repo/contents/${cleanPath}`, { headers });
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (!data.content) return null;
+      return decodeURIComponent(escape(atob(data.content.replace(/\s/g, ''))));
+    }
+
+    function copyCurrentActivityLog() {
+      if (!_currentModalLogText) return;
+      navigator.clipboard.writeText(_currentModalLogText).then(() => showToast('Log copiado para a área de transferência!'));
+    }
+
+    function downloadCurrentActivityLog() {
+      if (!_currentModalLogText) return;
+      downloadFile(_currentModalLogName, _currentModalLogText, 'text/plain;charset=utf-8;');
+    }
+
+    async function loadActivityExtras(rec) {
+      const stagesEl = document.getElementById('modalActStages');
+      const logEl = document.getElementById('modalActLogBox');
+      const id = rec.ActivityId || rec.activityId || '';
+      const desigRaw = rec.DesignacaoIp || rec.designacaoIp || 'CIRCUITO';
+      const cleanDesig = desigRaw.replace(/[^a-zA-Z0-9_-]/g, '_');
+      const dtStr = (rec.TimestampInicio || rec.timestampInicio || '').slice(0, 7) || new Date().toISOString().slice(0, 7);
+
+      const jsonPath = rec.RemotePath || rec.remotePath || `telemetry/atividades/${dtStr}/Atividade-${cleanDesig}-${id}.json`;
+      const logPath = rec.RemoteLogPath || rec.remoteLogPath || `telemetry/logs/${dtStr}/Sessao-${cleanDesig}-${id}.log`;
+
+      if (stagesEl) {
+        try {
+          const jsonText = await fetchRepoFileText(jsonPath);
+          if (jsonText) {
+            const fullRep = JSON.parse(jsonText);
+            const etapas = fullRep.Etapas || fullRep.etapas || [];
+            if (etapas.length > 0) {
+              stagesEl.innerHTML = etapas.map(e => {
+                const st = e.Status ?? e.status;
+                const stStr = String(st);
+                const isOk = st === 2 || stStr.toLowerCase() === 'sucesso';
+                const isFail = st === 3 || stStr.toLowerCase() === 'falha';
+                const isSkip = st === 4 || stStr.toLowerCase() === 'pulado';
+                const icon = isOk ? '🟢' : isFail ? '🔴' : isSkip ? '⏭️' : '⚪';
+                const color = isOk ? '#34d399' : isFail ? '#fb7185' : '#a1a1aa';
+                const det = e.Detalhes || e.detalhes || '';
+                return `<div style="display:flex; justify-content:space-between; gap:10px; padding:5px 8px; border-bottom:1px solid #27272a; font-size:12px;">
+                  <span>${icon} <strong>Etapa ${e.Numero ?? e.numero}:</strong> ${e.Nome || e.nome}</span>
+                  <span style="color:${color}; text-align:right; max-width:55%;">${det || stStr}</span>
+                </div>`;
+              }).join('');
+            } else {
+              stagesEl.innerHTML = '<div style="color:#a1a1aa; font-size:12px;">Sem detalhamento de etapas neste registro.</div>';
+            }
+          } else {
+            stagesEl.innerHTML = '<div style="color:#a1a1aa; font-size:12px;">Relatório completo não encontrado na nuvem (registro local ou antigo).</div>';
+          }
+        } catch {
+          stagesEl.innerHTML = '<div style="color:#a1a1aa; font-size:12px;">Não foi possível carregar as etapas da nuvem.</div>';
+        }
+      }
+
+      if (logEl) {
+        _currentModalLogText = '';
+        _currentModalLogName = `Sessao-${cleanDesig}-${id}.log`;
+        try {
+          const logText = await fetchRepoFileText(logPath);
+          if (logText) {
+            _currentModalLogText = logText;
+            const escaped = logText.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            logEl.innerHTML = `
+              <div style="display:flex; gap:8px; margin-bottom:8px;">
+                <button class="btn btn-dark" style="padding:4px 10px; font-size:11px;" onclick="copyCurrentActivityLog()">📋 Copiar Log</button>
+                <button class="btn btn-success" style="padding:4px 10px; font-size:11px;" onclick="downloadCurrentActivityLog()">💾 Baixar .log</button>
+              </div>
+              <pre style="max-height:260px; overflow:auto; background:#09090b; border:1px solid #27272a; border-radius:6px; padding:10px; font-size:11px; color:#d4d4d8; white-space:pre-wrap; word-break:break-word; margin:0;">${escaped}</pre>
+            `;
+          } else {
+            logEl.innerHTML = '<div style="color:#a1a1aa; font-size:12px;">Log remoto não anexado (disponível automaticamente para novas falhas a partir da v0.9.4+).</div>';
+          }
+        } catch {
+          logEl.innerHTML = '<div style="color:#a1a1aa; font-size:12px;">Não foi possível carregar o log remoto.</div>';
+        }
+      }
+    }
+
     function openActivityDetails(activityId) {
       const rec = RAW_TELEMETRY.find(r => (r.ActivityId || r.activityId) === activityId);
       if (!rec) return;
+
+      const normStatus = normalizeTelemetryStatus(rec);
+      const statusDisplay = normStatus === 'SUCESSO' ? '🟢 Sucesso (Campo)'
+                          : normStatus === 'BANCADA' ? '🧪 Preparado em Bancada'
+                          : normStatus === 'CANCELADO' ? '⚪ Cancelado pelo Operador'
+                          : '🔴 Falha Técnica';
+      const stageDisplay = normStatus === 'FALHA' ? inferFailureStage(rec) : (normStatus === 'BANCADA' ? 'Sem link WAN (Bancada)' : 'N/A');
 
       document.getElementById('modalActTitle').innerText = 'Intervenção: ' + (rec.DesignacaoIp || rec.designacaoIp || 'N/A');
       const body = document.getElementById('modalActBody');
@@ -3351,13 +3494,26 @@
         <div class="detail-item"><div class="detail-label">Gateway WAN</div><div class="detail-value"><code>${rec.WanGateway || rec.wanGateway || 'N/A'}</code></div></div>
         <div class="detail-item"><div class="detail-label">Técnico Responsável</div><div class="detail-value">${rec.TecnicoNome || rec.tecnicoNome || 'N/A'} (${rec.TecnicoMatricula || rec.tecnicoMatricula || 'N/A'})</div></div>
         <div class="detail-item"><div class="detail-label">Empresa / Parceira</div><div class="detail-value">${rec.TecnicoEmpresa || rec.tecnicoEmpresa || 'Claro S.A.'}</div></div>
-        <div class="detail-item"><div class="detail-label">Status Final</div><div class="detail-value">${rec.StatusFinal || rec.statusFinal || 'N/A'}</div></div>
+        <div class="detail-item"><div class="detail-label">Status Final</div><div class="detail-value">${statusDisplay}</div></div>
         <div class="detail-item"><div class="detail-label">Duração</div><div class="detail-value">${rec.DuracaoSegundos || rec.duracaoSegundos || 0} segundos</div></div>
-        <div class="detail-item" style="grid-column: 1 / -1;"><div class="detail-label">Etapa de Interrupção / Falha</div><div class="detail-value" style="color: #fb7185;">${rec.EtapaFalha || rec.etapaFalha || 'N/A'}</div></div>
-        <div class="detail-item" style="grid-column: 1 / -1;"><div class="detail-label">Mensagem de Erro / Diagnóstico</div><div class="detail-value" style="color: #fb7185; font-family: monospace;">${rec.ErroGeral || rec.erroGeral || 'Nenhum erro registrado'}</div></div>
+        <div class="detail-item" style="grid-column: 1 / -1;"><div class="detail-label">Etapa de Interrupção / Falha</div><div class="detail-value" style="color: ${normStatus === 'FALHA' ? '#fb7185' : '#a1a1aa'};">${stageDisplay}</div></div>
+        <div class="detail-item" style="grid-column: 1 / -1;"><div class="detail-label">Mensagem de Erro / Diagnóstico</div><div class="detail-value" style="color: ${normStatus === 'FALHA' ? '#fb7185' : '#d4d4d8'}; font-family: monospace;">${rec.ErroGeral || rec.erroGeral || 'Nenhum erro registrado'}</div></div>
+        <div class="detail-item" style="grid-column: 1 / -1;">
+          <div class="detail-label">Linha do Tempo das 7 Etapas</div>
+          <div id="modalActStages" style="margin-top:6px; background:#18181b; border:1px solid #27272a; border-radius:6px; padding:6px;">
+            <span style="color:#a1a1aa; font-size:12px;">⏳ Buscando etapas completas no GitHub...</span>
+          </div>
+        </div>
+        <div class="detail-item" style="grid-column: 1 / -1;">
+          <div class="detail-label">Log da Sessão Serial / Execução (.log)</div>
+          <div id="modalActLogBox" style="margin-top:6px;">
+            <span style="color:#a1a1aa; font-size:12px;">⏳ Verificando log de diagnóstico na nuvem...</span>
+          </div>
+        </div>
       `;
 
       document.getElementById('modalActivity').style.display = 'flex';
+      loadActivityExtras(rec);
     }
 
     function exportTelemetryToCsv() {
@@ -4734,6 +4890,12 @@
       document.getElementById('cfgConfirmPass').value = '';
     }
 
+    function decodeGitHubBase64Utf8(b64) {
+      const bin = atob((b64 || '').replace(/\s/g, ''));
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return new TextDecoder('utf-8').decode(bytes).replace(/^\uFEFF/, '');
+    }
+
     async function syncCloudData(interactive = false) {
       const token = getActiveGitHubToken();
       if (!token) {
@@ -4744,57 +4906,65 @@
       if (interactive) showToast('Sincronizando dados com a nuvem...');
 
       try {
+        const ghHeaders = { 'Authorization': 'token ' + token, 'User-Agent': 'SPARC-Admin-Web' };
+        const cacheBust = '?t=' + Date.now();
+
         // 1. Tenta buscar devices.json atualizado do repositório
-        const resDev = await fetch('https://api.github.com/repos/Calcmann/repo/contents/devices.json', {
-          headers: { 'Authorization': 'token ' + token, 'User-Agent': 'SPARC-Admin-Web' }
-        });
-        if (resDev.ok) {
-          const devObj = await resDev.json();
-          if (devObj.content) {
-            const decoded = decodeURIComponent(escape(atob(devObj.content.replace(/\s/g, ''))));
-            RAW_DEVICES = JSON.parse(decoded);
-            applyTechnicianFilters();
+        try {
+          const resDev = await fetch('https://api.github.com/repos/Calcmann/repo/contents/devices.json' + cacheBust, {
+            headers: ghHeaders, cache: 'no-store'
+          });
+          if (resDev.ok) {
+            const devObj = await resDev.json();
+            if (devObj.content) {
+              RAW_DEVICES = JSON.parse(decodeGitHubBase64Utf8(devObj.content));
+              applyTechnicianFilters();
+            }
           }
-        }
+        } catch (eDev) { console.warn('Devices sync error:', eDev); }
 
         // 2. Tenta buscar sub_admins.json atualizado do repositório
         try {
-          const resSub = await fetch('https://api.github.com/repos/Calcmann/repo/contents/sub_admins.json', {
-            headers: { 'Authorization': 'token ' + token, 'User-Agent': 'SPARC-Admin-Web' }
+          const resSub = await fetch('https://api.github.com/repos/Calcmann/repo/contents/sub_admins.json' + cacheBust, {
+            headers: ghHeaders, cache: 'no-store'
           });
           if (resSub.ok) {
             const subObj = await resSub.json();
             if (subObj.content) {
-              const decoded = decodeURIComponent(escape(atob(subObj.content.replace(/s/g, ''))));
-              RAW_SUB_ADMINS = JSON.parse(decoded);
+              RAW_SUB_ADMINS = JSON.parse(decodeGitHubBase64Utf8(subObj.content));
               localStorage.setItem('sparc_admin_sub_admins', JSON.stringify(RAW_SUB_ADMINS));
               renderSubAdminsTable();
             }
           }
-        } catch (eSub) { }
+        } catch (eSub) { console.warn('SubAdmins sync error:', eSub); }
 
         // 3. Tenta buscar telemetry/circuits_index.json atualizado do repositório
         try {
-          const resTelem = await fetch('https://api.github.com/repos/Calcmann/repo/contents/telemetry/circuits_index.json', {
-            headers: { 'Authorization': 'token ' + token, 'User-Agent': 'SPARC-Admin-Web' }
+          const resTelem = await fetch('https://api.github.com/repos/Calcmann/repo/contents/telemetry/circuits_index.json' + cacheBust, {
+            headers: ghHeaders, cache: 'no-store'
           });
           if (resTelem.ok) {
             const telemObj = await resTelem.json();
             let telemText = null;
             if (telemObj.content) {
-              telemText = decodeURIComponent(escape(atob(telemObj.content.replace(/\s/g, ''))));
+              telemText = decodeGitHubBase64Utf8(telemObj.content);
             } else if (telemObj.download_url) {
-              const dlRes = await fetch(telemObj.download_url + '?t=' + Date.now());
-              if (dlRes.ok) telemText = await dlRes.text();
+              const dlRes = await fetch(telemObj.download_url + '?t=' + Date.now(), { cache: 'no-store' });
+              if (dlRes.ok) telemText = (await dlRes.text()).replace(/^\uFEFF/, '');
             }
             if (telemText) {
               RAW_TELEMETRY = JSON.parse(telemText);
               initTelemetryView();
             }
+          } else {
+            console.warn('Telemetry sync HTTP status:', resTelem.status);
           }
-        } catch (eTel) { }
+        } catch (eTel) {
+          console.warn('Telemetry sync error:', eTel);
+          if (interactive) showToast('Falha ao carregar telemetria da nuvem.');
+        }
 
-        if (interactive) showToast('Sincronização concluída com sucesso!');
+        if (interactive) showToast(`Sincronização concluída! (${RAW_TELEMETRY.length} registros de telemetria)`);
       } catch (e) {
         console.warn('Sync error:', e.message);
         if (interactive) showToast('Modo offline: mantendo dados locais.');
