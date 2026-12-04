@@ -1488,6 +1488,143 @@
     @media (max-width: 820px) {
       .summary-grid-10 { grid-template-columns: 1fr; }
     }
+
+    /* Réplica Animada Android (Slide 8) */
+    .android-phone {
+      width: min(100%, 350px);
+      margin: 0 auto;
+      background: linear-gradient(165deg, #131926, #0a0d14);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 28px;
+      padding: 12px 14px 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(16, 185, 129, 0.18);
+      position: relative;
+    }
+
+    .android-notch {
+      width: 68px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      margin: 0 auto 10px;
+    }
+
+    .android-app-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.78rem;
+    }
+
+    .android-app-bar strong {
+      color: #f8fafc;
+      font-size: 0.84rem;
+    }
+
+    .android-otg-pill {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    .android-chip-row {
+      display: flex;
+      gap: 6px;
+      margin: 10px 0;
+      flex-wrap: wrap;
+    }
+
+    .android-chip {
+      flex: 1;
+      text-align: center;
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 4px 6px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #6ee7b7;
+      white-space: nowrap;
+    }
+
+    .android-progress-wrap {
+      margin: 8px 0 10px;
+    }
+
+    .android-progress-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .android-progress-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .android-progress-fill {
+      height: 100%;
+      width: 25%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--claro-red), var(--emerald));
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .android-step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .android-step-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .android-step-item.is-done {
+      border-color: rgba(16, 185, 129, 0.25);
+      color: #a7f3d0;
+    }
+
+    .android-step-item.is-active {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.65);
+      color: #fff;
+      transform: translateX(4px);
+    }
+
+    .android-console-pill {
+      margin-top: 10px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(6, 9, 14, 0.85);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 0.72rem;
+      color: #93c5fd;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   </style>
 </head>
 <body>
@@ -1535,11 +1672,10 @@
       </p>
 
       <div class="grid-3 selectable-grid">
-        <div class="card highlight flexibility-card" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="platformDialog">
+        <div class="card highlight" tabindex="0">
           <div class="card-tag">01. Flexibilidade</div>
           <div class="card-title">Bancada ou Campo</div>
           <p class="card-text">No notebook ou no SmartPhone, o SPARC estará pronto para a entrega dos serviços.</p>
-          <span class="card-action-hint">Clique para ver as versões Android e Windows</span>
         </div>
         <div class="card" tabindex="0">
           <div class="card-tag">02. Disponibilidade</div>
@@ -1851,15 +1987,43 @@
             📱 Ver captura real do SPARC Mobile
           </button>
         </div>
-        <div class="mockup-box">
-          <div class="mockup-header">
-            <span>SPARC Mobile — Ativação em Campo</span>
-            <span class="status-pill">ANDROID 15 • OTG</span>
+        <div class="android-phone" aria-label="Animação interativa do SPARC Mobile Android">
+          <div class="android-notch"></div>
+          <div class="android-app-bar">
+            <strong>SPARC Mobile • Android 15</strong>
+            <span class="android-otg-pill">USB-OTG • 9600 bps</span>
           </div>
-          <div class="step-row"><span>Conexão Física</span><strong>USB-Serial via Adaptador OTG</strong></div>
-          <div class="step-row"><span>Repositório Offline</span><strong style="color: var(--emerald);">Imagens em Cache Local</strong></div>
-          <div class="step-row"><span>Taxa Serial</span><strong>9600 bps (Autodetecção)</strong></div>
-          <div class="step-row"><span>Entregável</span><strong style="color: var(--blue);">PDF Formal + QR Code</strong></div>
+          <div class="android-chip-row">
+            <span class="android-chip">✓ Serial OTG</span>
+            <span class="android-chip">✓ Ficha SAIP</span>
+            <span class="android-chip">✓ Cache R2D</span>
+          </div>
+          <div class="android-progress-wrap">
+            <div class="android-progress-head">
+              <span id="androidStageLabel">Executando etapa 1 de 4</span>
+              <strong id="androidStagePct" style="color: var(--emerald);">25%</strong>
+            </div>
+            <div class="android-progress-track">
+              <div class="android-progress-fill" id="androidProgressFill"></div>
+            </div>
+          </div>
+          <div class="android-step-list" id="androidStepList">
+            <div class="android-step-item is-active" onclick="selectAndroidStep(0)">
+              <span>1. Detecção USB-Serial</span><strong>Ativo</strong>
+            </div>
+            <div class="android-step-item" onclick="selectAndroidStep(1)">
+              <span>2. Leitura SAIP &amp; Cache</span><strong>Fila</strong>
+            </div>
+            <div class="android-step-item" onclick="selectAndroidStep(2)">
+              <span>3. Provisionamento CLI</span><strong>Fila</strong>
+            </div>
+            <div class="android-step-item" onclick="selectAndroidStep(3)">
+              <span>4. PDF Formal + QR Code</span><strong>Fila</strong>
+            </div>
+          </div>
+          <div class="android-console-pill" id="androidConsoleLog">
+            &gt; OTG: Cabo FTDI/CDC conectado @ 9600 bps
+          </div>
         </div>
       </div>
     </section>
@@ -2121,7 +2285,6 @@
     const slideCounter = document.getElementById('slideCounter');
     const slideJump = document.getElementById('slideJump');
     const platformDialog = document.getElementById('platformDialog');
-    const flexibilityCard = document.querySelector('.flexibility-card');
     let current = 0;
 
     function toggleFullscreen() {
@@ -2138,16 +2301,7 @@
 
     function closePlatformDialog() {
       platformDialog.close();
-      flexibilityCard.focus();
     }
-
-    flexibilityCard.addEventListener('click', openPlatformDialog);
-    flexibilityCard.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        openPlatformDialog();
-      }
-    });
 
     function updateSlide(index) {
       current = Math.max(0, Math.min(index, slides.length - 1));
@@ -2225,6 +2379,59 @@
       renderWorkflowStep((workflowStepIdx + 1) % workflowConsoleLogs.length);
     }, 2200);
     renderWorkflowStep(0);
+
+    // ==========================================
+    // ANIMAÇÃO ANDROID MOBILE (SLIDE 8)
+    // ==========================================
+    const androidLogs = [
+      '> OTG: Cabo FTDI/CDC conectado @ 9600 bps',
+      '> SAIP: Ficha importada + Firmware em cache local',
+      '> CLI: Interfaces, rotas e BGP aplicados no roteador',
+      '> PDF: Comprovante formal com QR Code gerado!'
+    ];
+    let androidStepIdx = 0;
+    let androidAuto = true;
+
+    function renderAndroidStep(idx) {
+      androidStepIdx = idx;
+      const items = document.querySelectorAll('#androidStepList .android-step-item');
+      const fill = document.getElementById('androidProgressFill');
+      const pct = document.getElementById('androidStagePct');
+      const lbl = document.getElementById('androidStageLabel');
+      const log = document.getElementById('androidConsoleLog');
+      if (!items.length) return;
+
+      items.forEach((el, i) => {
+        el.classList.remove('is-active', 'is-done');
+        const st = el.querySelector('strong');
+        if (i < idx) {
+          el.classList.add('is-done');
+          if (st) st.textContent = '✓ OK';
+        } else if (i === idx) {
+          el.classList.add('is-active');
+          if (st) st.textContent = idx === items.length - 1 ? 'Pronto' : 'Ativo';
+        } else {
+          if (st) st.textContent = 'Fila';
+        }
+      });
+
+      const pctVal = Math.round(((idx + 1) / items.length) * 100);
+      if (fill) fill.style.width = `${pctVal}%`;
+      if (pct) pct.textContent = `${pctVal}%`;
+      if (lbl) lbl.textContent = `Executando etapa ${idx + 1} de ${items.length}`;
+      if (log && androidLogs[idx]) log.textContent = androidLogs[idx];
+    }
+
+    function selectAndroidStep(idx) {
+      androidAuto = false;
+      renderAndroidStep(idx);
+    }
+
+    setInterval(() => {
+      if (!androidAuto || current !== 7) return;
+      renderAndroidStep((androidStepIdx + 1) % androidLogs.length);
+    }, 2000);
+    renderAndroidStep(0);
 
     // ==========================================
     // SPOTLIGHT HOVER & ANIMAÇÃO DE KPIs
