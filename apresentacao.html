@@ -1432,6 +1432,62 @@
     @media (max-width: 900px) {
       .sparc-ui-ready-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
+
+    /* Grid 10 funções (Penúltimo Slide) */
+    .summary-grid-10 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 16px;
+      margin-top: 18px;
+    }
+
+    .summary-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 16px;
+      border-radius: 14px;
+    }
+
+    .summary-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(227, 38, 46, 0.16);
+      border: 1px solid rgba(227, 38, 46, 0.4);
+      color: #fda4af;
+      font-weight: 800;
+      font-size: 0.86rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .card.highlight .summary-num {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+    }
+
+    .summary-item strong {
+      display: block;
+      font-size: 1rem;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .summary-item span {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    @media (max-width: 820px) {
+      .summary-grid-10 { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -1457,7 +1513,8 @@
         <option value="9">10. Interno vs. Terceirizado</option>
         <option value="10">11. Oportunidades</option>
         <option value="11">12. Impacto &amp; Soberania</option>
-        <option value="12">13. Encerramento &amp; Links</option>
+        <option value="12">13. Resumo das 10 Funções</option>
+        <option value="13">14. Encerramento &amp; Links</option>
       </select>
       <a class="top-pill-btn admin" href="https://calcmann.github.io/speedtest/admin/" target="_blank" rel="noopener">🛡️ SPARC Admin</a>
       <button type="button" class="top-pill-btn" onclick="toggleFullscreen()" title="Alternar Tela Cheia (F)">⛶ Tela Cheia</button>
@@ -1961,8 +2018,58 @@
       </div>
     </section>
 
-    <!-- SLIDE 13: ENCERRAMENTO & LINKS AO VIVO -->
+    <!-- SLIDE 13: RESUMO EXECUTIVO DAS 10 FUNÇÕES DO SPARC -->
     <section class="slide text-slide" data-slide="12">
+      <div class="eyebrow">Síntese da Solução</div>
+      <h2>Resumo das Principais Funções do SPARC</h2>
+      <p class="subtitle">10 pilares que entregam agilidade, padronização e soberania operacional sem custos externos.</p>
+
+      <div class="summary-grid-10 selectable-grid">
+        <div class="card highlight summary-item" tabindex="0">
+          <span class="summary-num">01</span>
+          <div><strong>Configuração Automatizada de Roteadores</strong><span>Provisionamento guiado via ficha SAIP com zero digitação manual.</span></div>
+        </div>
+        <div class="card summary-item" tabindex="0">
+          <span class="summary-num">02</span>
+          <div><strong>Detecção e Recuperação de Firmwares Corrompidos</strong><span>Identificação automática e restauração segura via bootloader/TFTP.</span></div>
+        </div>
+        <div class="card summary-item" tabindex="0">
+          <span class="summary-num">03</span>
+          <div><strong>Cache Local de Firmwares</strong><span>Preparação completa em campo ou bancada mesmo sem acesso à internet.</span></div>
+        </div>
+        <div class="card summary-item" tabindex="0">
+          <span class="summary-num">04</span>
+          <div><strong>Certidão de Nascimento (ITU-T Y.1564)</strong><span>Certificação de links direto pelo Windows, sem analisadores de dados dedicados.</span></div>
+        </div>
+        <div class="card summary-item" tabindex="0">
+          <span class="summary-num">05</span>
+          <div><strong>Aferição de Largura de Banda (Banda Larga)</strong><span>Testes padronizados com emissão imediata de relatório formal em PDF.</span></div>
+        </div>
+        <div class="card summary-item" tabindex="0">
+          <span class="summary-num">06</span>
+          <div><strong>Desenvolvimento Interno Claro</strong><span>Evolução ágil e colaborativa diretamente com as regionais, sem fila de fornecedor.</span></div>
+        </div>
+        <div class="card summary-item" tabindex="0">
+          <span class="summary-num">07</span>
+          <div><strong>Zero Investimento Massivo</strong><span>Sem servidores de teste dedicados nem licenças periódicas — aproveita a estrutura existente.</span></div>
+        </div>
+        <div class="card summary-item" tabindex="0">
+          <span class="summary-num">08</span>
+          <div><strong>Versatilidade Multiplataforma</strong><span>Disponível para notebooks Windows e smartphones corporativos Android.</span></div>
+        </div>
+        <div class="card summary-item" tabindex="0">
+          <span class="summary-num">09</span>
+          <div><strong>Telemetria Ativa e Logs Dinâmicos</strong><span>Coleta automática de sessões e monitoramento contínuo de falhas por etapa e modelo.</span></div>
+        </div>
+        <div class="card summary-item" tabindex="0">
+          <span class="summary-num">10</span>
+          <div><strong>Portal Administrativo (SPARC Admin)</strong><span>Gestão descentralizada e controle criptográfico das cópias em campo por cluster.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 14: ENCERRAMENTO & LINKS AO VIVO -->
+    <section class="slide text-slide" data-slide="13">
       <div class="eyebrow">Obrigado</div>
       <h1>SPARC</h1>
       <p class="subtitle">
