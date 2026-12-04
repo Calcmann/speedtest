@@ -1264,6 +1264,7 @@
               <select id="editTechRegional" class="form-input" onchange="onEditTechRegionalChange()" style="width: 100%;" required>
                 <option value="">-- Selecione a Regional --</option>
                 <option value="REGIONAL RPS - Paraná e Santa Catarina">🌐 REGIONAL RPS - Paraná e Santa Catarina</option>
+                <option value="REGIONAL SÃO PAULO METROPOLITANA">🏙️ REGIONAL SÃO PAULO METROPOLITANA</option>
                 <option value="REGIONAL SÃO PAULO INTERIOR">🏢 REGIONAL SÃO PAULO INTERIOR</option>
                 <option value="REGIONAL NORTE">🌳 REGIONAL NORTE</option>
               </select>
@@ -1359,6 +1360,7 @@
               <select id="newTechRegional" class="form-input" onchange="onNewTechRegionalChange()" required>
                 <option value="">-- Selecione a Regional --</option>
                 <option value="REGIONAL RPS - Paraná e Santa Catarina">🌐 REGIONAL RPS - Paraná e Santa Catarina</option>
+                <option value="REGIONAL SÃO PAULO METROPOLITANA">🏙️ REGIONAL SÃO PAULO METROPOLITANA</option>
                 <option value="REGIONAL SÃO PAULO INTERIOR">🏢 REGIONAL SÃO PAULO INTERIOR</option>
                 <option value="REGIONAL NORTE">🌳 REGIONAL NORTE</option>
               </select>
@@ -2806,6 +2808,15 @@
           { code: "LGS", name: "LGS — Lages", uf: "SC" }
         ]
       },
+      "REGIONAL SÃO PAULO METROPOLITANA": {
+        name: "REGIONAL SÃO PAULO METROPOLITANA",
+        short: "SPM",
+        icon: "🏙️",
+        ufs: ["SP"],
+        clusters: [
+          { code: "SPM", name: "SPM — São Paulo Metro", uf: "SP" }
+        ]
+      },
       "REGIONAL SÃO PAULO INTERIOR": {
         name: "REGIONAL SÃO PAULO INTERIOR",
         short: "SPI",
@@ -2843,6 +2854,10 @@
       if (!clusterVal) return { regional: '', clusterCode: '', uf: ufVal || 'SP' };
       const cUpper = clusterVal.trim().toUpperCase();
       const ufUpper = (ufVal || '').trim().toUpperCase();
+
+      if (cUpper.includes('SPM') || cUpper.includes('SÃO PAULO METRO') || cUpper.includes('SAO PAULO METRO')) {
+        return { regional: "REGIONAL SÃO PAULO METROPOLITANA", clusterCode: "SPM", uf: "SP" };
+      }
 
       for (const [regKey, regData] of Object.entries(OFFICIAL_REGIONAL_CLUSTERS)) {
         for (const cl of regData.clusters) {
