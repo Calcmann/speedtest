@@ -409,12 +409,13 @@
     }
 
     .workflow-demo {
-      margin-top: 28px;
-      padding: 26px;
-      background: linear-gradient(145deg, rgba(20, 24, 33, 0.95), rgba(13, 16, 23, 0.96));
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
+      margin-top: 24px;
+      padding: 24px 26px;
+      background: linear-gradient(155deg, rgba(20, 25, 36, 0.96), rgba(11, 14, 21, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
       overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
     .workflow-demo-header {
@@ -422,7 +423,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 18px;
     }
 
     .workflow-demo-label {
@@ -430,6 +431,7 @@
       font-size: 0.9rem;
       letter-spacing: 0.08em;
       text-transform: uppercase;
+      font-weight: 700;
     }
 
     .workflow-demo-state {
@@ -437,8 +439,12 @@
       align-items: center;
       gap: 8px;
       color: var(--emerald);
-      font-size: 0.94rem;
+      font-size: 0.92rem;
       font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.28);
     }
 
     .workflow-demo-state::before {
@@ -448,7 +454,26 @@
       border-radius: 50%;
       background: currentColor;
       box-shadow: 0 0 12px currentColor;
-      animation: statePulse 1.8s ease-in-out infinite;
+      animation: statePulse 1.4s ease-in-out infinite;
+    }
+
+    .workflow-beam-track {
+      position: relative;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+
+    .workflow-beam-fill {
+      position: relative;
+      height: 100%;
+      width: 16.66%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--claro-red), #f59e0b, var(--emerald));
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.65);
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .workflow-steps {
@@ -460,27 +485,67 @@
     .workflow-step {
       position: relative;
       min-height: 132px;
-      padding: 18px 14px;
-      background: rgba(255, 255, 255, 0.035);
+      padding: 16px 14px;
+      background: rgba(255, 255, 255, 0.03);
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
-      opacity: 0.48;
-      animation: workflowStep 12s ease-in-out infinite;
+      opacity: 0.52;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .workflow-step:nth-child(2) { animation-delay: 2s; }
-    .workflow-step:nth-child(3) { animation-delay: 4s; }
-    .workflow-step:nth-child(4) { animation-delay: 6s; }
-    .workflow-step:nth-child(5) { animation-delay: 8s; }
-    .workflow-step:nth-child(6) { animation-delay: 10s; }
+    .workflow-step:hover {
+      opacity: 0.88;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .workflow-step.is-done {
+      opacity: 0.82;
+      border-color: rgba(16, 185, 129, 0.28);
+      background: rgba(16, 185, 129, 0.04);
+    }
+
+    .workflow-step.is-active {
+      opacity: 1;
+      transform: translateY(-6px);
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.14), rgba(20, 24, 33, 0.95));
+      border-color: rgba(16, 185, 129, 0.72);
+      box-shadow: 0 14px 32px rgba(16, 185, 129, 0.18), 0 0 0 1px rgba(16, 185, 129, 0.25);
+    }
 
     .workflow-step-number {
-      display: block;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       color: var(--claro-red);
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 800;
       letter-spacing: 0.08em;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+    }
+
+    .workflow-step.is-active .workflow-step-number,
+    .workflow-step.is-done .workflow-step-number {
+      color: var(--emerald);
+    }
+
+    .workflow-step-badge {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .workflow-step.is-active .workflow-step-badge {
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+    }
+
+    .workflow-step.is-done .workflow-step-badge {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
     }
 
     .workflow-step strong {
@@ -496,11 +561,41 @@
       line-height: 1.4;
     }
 
+    .workflow-live-console {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(6, 9, 14, 0.82);
+      border: 1px solid rgba(59, 130, 246, 0.24);
+      font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .workflow-live-console-text {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .workflow-console-tag {
+      color: #38bdf8;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
     .workflow-demo-foot {
       display: flex;
       justify-content: space-between;
       gap: 16px;
-      margin-top: 18px;
+      margin-top: 14px;
       color: var(--text-muted);
       font-size: 0.92rem;
     }
@@ -1080,6 +1175,66 @@
       .compare-table td { padding: 10px; font-size: 0.86rem; }
       .controls-hint { display: none; }
     }
+
+    /* Efeitos Visuais Modernos: Spotlight, Glassmorphism e Stagger */
+    h1 {
+      background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 55%, #fda4af 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .card,
+    .kpi-card,
+    .mockup-box {
+      position: relative;
+      backdrop-filter: blur(12px);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card::after,
+    .kpi-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.08), transparent 45%);
+      transition: opacity 0.25s ease;
+    }
+
+    .card:hover,
+    .kpi-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .card:hover::after,
+    .kpi-card:hover::after {
+      opacity: 1;
+    }
+
+    .slide.active .card,
+    .slide.active .kpi-card,
+    .slide.active .mockup-box,
+    .slide.active .compare-table {
+      animation: cardRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .slide.active .grid-3 > *:nth-child(2),
+    .slide.active .grid-2 > *:nth-child(2),
+    .slide.active .kpi-grid > *:nth-child(2) { animation-delay: 0.08s; }
+    .slide.active .grid-3 > *:nth-child(3),
+    .slide.active .kpi-grid > *:nth-child(3) { animation-delay: 0.16s; }
+    .slide.active .grid-2 > *:nth-child(3),
+    .slide.active .kpi-grid > *:nth-child(4) { animation-delay: 0.24s; }
+    .slide.active .grid-2 > *:nth-child(4) { animation-delay: 0.32s; }
+
+    @keyframes cardRise {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
   </style>
 </head>
 <body>
@@ -1176,46 +1331,56 @@
       <h2>Da conexão ao equipamento pronto</h2>
       <p class="subtitle">A esteira apresenta as etapas em sequência, com acompanhamento visual do progresso e validações antes de avançar.</p>
 
-      <div class="workflow-demo" aria-label="Animação ilustrativa do fluxo operacional SPARC">
+      <div class="workflow-demo" aria-label="Animação interativa do fluxo operacional SPARC">
         <div class="workflow-demo-header">
-          <span class="workflow-demo-label">Fluxo operacional SPARC</span>
-          <span class="workflow-demo-state">Esteira em execução</span>
+          <span class="workflow-demo-label">Fluxo operacional SPARC — Clique em qualquer etapa</span>
+          <span class="workflow-demo-state" id="workflowDemoState" onclick="toggleWorkflowAuto()" style="cursor:pointer;" title="Clique para pausar ou retomar">Esteira em execução</span>
         </div>
-        <div class="workflow-steps">
-          <div class="workflow-step">
-            <span class="workflow-step-number">ETAPA 01</span>
+        <div class="workflow-beam-track">
+          <div class="workflow-beam-fill" id="workflowBeamFill"></div>
+        </div>
+        <div class="workflow-steps" id="workflowSteps">
+          <div class="workflow-step is-active" data-step="0" onclick="selectWorkflowStep(0)">
+            <span class="workflow-step-number">ETAPA 01 <span class="workflow-step-badge">Ativo</span></span>
             <strong>Conectar</strong>
             <span>Console serial e equipamento identificados.</span>
           </div>
-          <div class="workflow-step">
-            <span class="workflow-step-number">ETAPA 02</span>
+          <div class="workflow-step" data-step="1" onclick="selectWorkflowStep(1)">
+            <span class="workflow-step-number">ETAPA 02 <span class="workflow-step-badge">Fila</span></span>
             <strong>Preparar</strong>
             <span>Configuração anterior avaliada e equipamento preparado.</span>
           </div>
-          <div class="workflow-step">
-            <span class="workflow-step-number">ETAPA 03</span>
+          <div class="workflow-step" data-step="2" onclick="selectWorkflowStep(2)">
+            <span class="workflow-step-number">ETAPA 03 <span class="workflow-step-badge">Fila</span></span>
             <strong>Homologar</strong>
             <span>Firmware compatível selecionado quando necessário.</span>
           </div>
-          <div class="workflow-step">
-            <span class="workflow-step-number">ETAPA 04</span>
+          <div class="workflow-step" data-step="3" onclick="selectWorkflowStep(3)">
+            <span class="workflow-step-number">ETAPA 04 <span class="workflow-step-badge">Fila</span></span>
             <strong>Provisionar</strong>
             <span>Dados da ficha aplicados ao perfil do roteador.</span>
           </div>
-          <div class="workflow-step">
-            <span class="workflow-step-number">ETAPA 05</span>
+          <div class="workflow-step" data-step="4" onclick="selectWorkflowStep(4)">
+            <span class="workflow-step-number">ETAPA 05 <span class="workflow-step-badge">Fila</span></span>
             <strong>Validar</strong>
             <span>Link e conectividade conferidos antes dos testes.</span>
           </div>
-          <div class="workflow-step">
-            <span class="workflow-step-number">ETAPA 06</span>
+          <div class="workflow-step" data-step="5" onclick="selectWorkflowStep(5)">
+            <span class="workflow-step-number">ETAPA 06 <span class="workflow-step-badge">Fila</span></span>
             <strong>Documentar</strong>
             <span>Resultado registrado para entrega e rastreabilidade.</span>
           </div>
         </div>
+        <div class="workflow-live-console" id="workflowLiveConsole">
+          <div class="workflow-live-console-text">
+            <span class="workflow-console-tag" id="workflowConsoleTag">[ETAPA 01]</span>
+            <span id="workflowConsoleMsg">USB-Serial detectado @ 9600 bps → Hardware identificado automaticamente</span>
+          </div>
+          <span style="color: var(--emerald); font-size: 0.78rem; font-weight: 700; flex-shrink: 0;">AUTO-PILOT</span>
+        </div>
         <div class="workflow-demo-foot">
-          <span><strong>Automação assistida:</strong> o operador acompanha cada fase e atende solicitações de conexão.</span>
-          <span>Ilustração conceitual — não representa uma sessão ao vivo.</span>
+          <span><strong>Automação assistida:</strong> o operador acompanha cada fase em tempo real com zero digitação manual.</span>
+          <span>Demonstração interativa do fluxo conceitual</span>
         </div>
       </div>
     </section>
@@ -1602,12 +1767,107 @@
       progressFill.style.width = `${pct}%`;
       slideCounter.textContent = `${current + 1} / ${slides.length}`;
       if (slideJump) slideJump.value = String(current);
+      if (current === 11) animateImpactKpis();
     }
 
     function nextSlide() { updateSlide(current + 1); }
     function prevSlide() { updateSlide(current - 1); }
 
     updateSlide(0);
+
+    // ==========================================
+    // ESTEIRA ANIMADA INTERATIVA (SLIDE 3)
+    // ==========================================
+    const workflowConsoleLogs = [
+      { tag: '[ETAPA 01]', msg: 'USB-Serial detectado @ 9600 bps → Modelo e fabricante identificados automaticamente' },
+      { tag: '[ETAPA 02]', msg: 'Configuração anterior avaliada → Zeramento seguro / acesso privilegiado validado' },
+      { tag: '[ETAPA 03]', msg: 'Versão de firmware verificada → Imagem homologada selecionada no cache local' },
+      { tag: '[ETAPA 04]', msg: 'Ficha SAIP importada → IPs, rotas, BGP/interfaces aplicados com 0% de digitação' },
+      { tag: '[ETAPA 05]', msg: 'Link WAN e conectividade testados → Y.1564 / SpeedTest em conformidade' },
+      { tag: '[ETAPA 06]', msg: 'Telemetria, log completo e comprovante registrados no SPARC Admin' }
+    ];
+    let workflowStepIdx = 0;
+    let workflowAutoPlay = true;
+
+    function renderWorkflowStep(idx) {
+      workflowStepIdx = idx;
+      const stepEls = document.querySelectorAll('#workflowSteps .workflow-step');
+      const beam = document.getElementById('workflowBeamFill');
+      const tagEl = document.getElementById('workflowConsoleTag');
+      const msgEl = document.getElementById('workflowConsoleMsg');
+      if (!stepEls.length) return;
+
+      stepEls.forEach((el, i) => {
+        el.classList.remove('is-active', 'is-done');
+        const badge = el.querySelector('.workflow-step-badge');
+        if (i < idx) {
+          el.classList.add('is-done');
+          if (badge) badge.textContent = '✓ OK';
+        } else if (i === idx) {
+          el.classList.add('is-active');
+          if (badge) badge.textContent = 'Ativo';
+        } else {
+          if (badge) badge.textContent = 'Fila';
+        }
+      });
+
+      if (beam) beam.style.width = `${((idx + 1) / stepEls.length) * 100}%`;
+      if (tagEl && msgEl && workflowConsoleLogs[idx]) {
+        tagEl.textContent = workflowConsoleLogs[idx].tag;
+        msgEl.textContent = workflowConsoleLogs[idx].msg;
+      }
+    }
+
+    function selectWorkflowStep(idx) {
+      workflowAutoPlay = false;
+      const stateEl = document.getElementById('workflowDemoState');
+      if (stateEl) stateEl.textContent = 'Pausado (clique p/ retomar)';
+      renderWorkflowStep(idx);
+    }
+
+    function toggleWorkflowAuto() {
+      workflowAutoPlay = !workflowAutoPlay;
+      const stateEl = document.getElementById('workflowDemoState');
+      if (stateEl) stateEl.textContent = workflowAutoPlay ? 'Esteira em execução' : 'Pausado (clique p/ retomar)';
+    }
+
+    setInterval(() => {
+      if (!workflowAutoPlay || current !== 2) return;
+      renderWorkflowStep((workflowStepIdx + 1) % workflowConsoleLogs.length);
+    }, 2200);
+    renderWorkflowStep(0);
+
+    // ==========================================
+    // SPOTLIGHT HOVER & ANIMAÇÃO DE KPIs
+    // ==========================================
+    document.querySelectorAll('.card, .kpi-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+        card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+      });
+    });
+
+    function animateImpactKpis() {
+      const slide12 = document.querySelector('.slide[data-slide="11"]');
+      if (!slide12) return;
+      const targets = [
+        { el: slide12.querySelectorAll('.kpi-number')[0], prefix: '-', suffix: '%', end: 88 },
+        { el: slide12.querySelectorAll('.kpi-number')[1], prefix: '', suffix: '%', end: 100 }
+      ];
+      targets.forEach(t => {
+        if (!t.el) return;
+        const start = performance.now();
+        const duration = 650;
+        function tick(now) {
+          const p = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - p, 3);
+          t.el.textContent = `${t.prefix}${Math.round(t.end * eased)}${t.suffix}`;
+          if (p < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
+    }
 
     function switchTab(tabId, btn) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
