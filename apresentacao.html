@@ -1243,6 +1243,195 @@
     .selectable-grid .card.highlight .card-tag {
       color: var(--emerald);
     }
+
+    /* Réplica HTML nítida da Interface SPARC Windows (Slide 4) */
+    .sparc-ui-shell {
+      width: min(100%, 1080px);
+      margin: 14px auto 0;
+      background: #0d111a;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      font-size: 0.82rem;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sparc-ui-section {
+      background: #131926;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 11px;
+      padding: 10px 14px;
+    }
+
+    .sparc-ui-sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .sparc-ui-sec-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: #f8fafc;
+      font-size: 0.86rem;
+    }
+
+    .sparc-ui-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--claro-red);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .sparc-ui-sec-sub {
+      color: #94a3b8;
+      font-weight: 400;
+      font-size: 0.78rem;
+    }
+
+    .sparc-ui-badge-ok {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .sparc-ui-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .sparc-ui-lbl {
+      width: 122px;
+      color: #94a3b8;
+      font-size: 0.78rem;
+      flex-shrink: 0;
+    }
+
+    .sparc-ui-field,
+    .sparc-ui-select {
+      background: #0b0f17;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f1f5f9;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-family: inherit;
+    }
+
+    .sparc-ui-select {
+      flex: 1;
+      min-width: 210px;
+      cursor: pointer;
+    }
+
+    .sparc-ui-btn {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #1e293b;
+      color: #f8fafc;
+      border-radius: 7px;
+      padding: 5px 11px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .sparc-ui-btn.red { background: #dc2626; border-color: #ef4444; }
+    .sparc-ui-btn.blue { background: #0284c7; border-color: #38bdf8; }
+    .sparc-ui-btn.green { background: #059669; border-color: #10b981; }
+
+    .sparc-ui-saip-summary {
+      margin-top: 7px;
+      padding: 6px 10px;
+      background: rgba(16, 185, 129, 0.06);
+      border: 1px dashed rgba(16, 185, 129, 0.35);
+      border-radius: 7px;
+      color: #cbd5e1;
+      font-size: 0.76rem;
+    }
+
+    .sparc-ui-ready-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .sparc-ui-ready-card {
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 8px;
+      padding: 7px 10px;
+      border-left: 4px solid #10b981;
+    }
+
+    .sparc-ui-ready-card strong {
+      display: block;
+      font-size: 0.77rem;
+      color: #047857;
+      margin-bottom: 2px;
+    }
+
+    .sparc-ui-ready-card span {
+      display: block;
+      font-size: 0.72rem;
+      color: #475569;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sparc-ui-cta {
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      color: #fff;
+      text-align: center;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .sparc-ui-cta.start {
+      background: linear-gradient(90deg, #dc2626, #e3262e);
+      box-shadow: 0 6px 20px rgba(227, 38, 46, 0.35);
+      margin-top: 8px;
+    }
+
+    .sparc-ui-cta.y1564 { background: linear-gradient(90deg, #0284c7, #0ea5e9); }
+    .sparc-ui-cta.speed { background: linear-gradient(90deg, #4f46e5, #6366f1); }
+
+    @media (max-width: 900px) {
+      .sparc-ui-ready-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
   </style>
 </head>
 <body>
@@ -1393,15 +1582,100 @@
       </div>
     </section>
 
-    <!-- CAPTURA WINDOWS 1: PRONTIDÃO E VALIDAÇÕES -->
+    <!-- CAPTURA WINDOWS 1: PRONTIDÃO E VALIDAÇÕES (RÉPLICA HTML INTERATIVA) -->
     <section class="slide screenshot-slide" data-slide="3">
-      <div class="eyebrow">SPARC Windows — Captura real</div>
+      <div class="eyebrow">SPARC Windows — Interface Real em HTML</div>
       <h2>Preparação com validações visíveis</h2>
-      <p class="subtitle">Antes da execução, o operador confirma o equipamento, a conexão serial, a ficha SAIP e o firmware homologado.</p>
-      <figure class="screenshot-frame">
-        <img src="defesa/assets/sparc-windows-prontidao-anonimizada.png" alt="Tela real do SPARC Windows com modelo, conexão, ficha SAIP e firmware prontos para iniciar; dados de cliente, circuito e IPs ocultados." />
-        <figcaption class="screenshot-caption">Captura real do SPARC Windows. Informações de cliente, circuito e endereçamento foram ocultadas.</figcaption>
-      </figure>
+      <p class="subtitle">Antes da execução, o operador confirma o equipamento, a conexão serial, a ficha SAIP e o firmware homologado — zero digitação manual.</p>
+
+      <div class="sparc-ui-shell" aria-label="Interface real do SPARC Windows recriada em HTML">
+        <div class="sparc-ui-section">
+          <div class="sparc-ui-sec-head">
+            <div class="sparc-ui-sec-title"><span class="sparc-ui-num">1</span> Equipamento &amp; Conexão <span class="sparc-ui-sec-sub">• Escolha o modelo, teste a serial e selecione a interface Ethernet</span></div>
+            <span class="sparc-ui-badge-ok">● Passo 1 OK (Modelo &amp; Serial)</span>
+          </div>
+          <div class="sparc-ui-row">
+            <span class="sparc-ui-lbl">Porta Serial:</span>
+            <span class="sparc-ui-field">COM1 ▾</span>
+            <span class="sparc-ui-btn red">🔌 Testar Conexão Porta Serial</span>
+            <span class="sparc-ui-badge-ok">✓ Conectado</span>
+          </div>
+          <div class="sparc-ui-row">
+            <span class="sparc-ui-lbl">Modelo Roteador:</span>
+            <select class="sparc-ui-select" id="sparcPreviewModelSelect" onchange="setSparcPreviewModel(this.value)" aria-label="Simular troca de modelo de roteador">
+              <option value="c921">Cisco Série 900 / C921-4P (Ctrl+C Para @ 9600)</option>
+              <option value="c1111">Cisco Série 1100 / C1111-4P (IOS-XE • bootflash:)</option>
+              <option value="msr1002">HPE Comware MSR 1002-4 (Ctrl+B BootWare)</option>
+              <option value="fg40f">Fortinet FortiGate 40F (FortiOS • BIOS)</option>
+            </select>
+            <span class="sparc-ui-sec-sub">Autodetectado na porta serial ou seleção manual</span>
+          </div>
+          <div class="sparc-ui-row">
+            <span class="sparc-ui-lbl">Placa de Rede ETH:</span>
+            <span class="sparc-ui-field" style="flex:1;">● Ethernet — Intel(R) Ethernet Connection (Conectado 1 Gbps)</span>
+          </div>
+        </div>
+
+        <div class="sparc-ui-section">
+          <div class="sparc-ui-sec-head">
+            <div class="sparc-ui-sec-title"><span class="sparc-ui-num">2</span> Dados do Circuito <span class="sparc-ui-sec-sub">• Importar Ficha SAIP ou informar manualmente</span></div>
+            <span class="sparc-ui-badge-ok">● Passo 2 OK (SAIP)</span>
+          </div>
+          <div class="sparc-ui-row">
+            <span class="sparc-ui-btn red">📄 Selecionar Arquivo SAIP (.pdf / .txt)</span>
+            <span class="sparc-ui-btn">✕ Limpar</span>
+            <span class="sparc-ui-field">🌐 BLD — Business Link Direct (Internet - Padrão)</span>
+            <span class="sparc-ui-badge-ok">✓ DETECTADO VIA SAIP</span>
+          </div>
+          <div class="sparc-ui-saip-summary">
+            <strong>Circuito Demonstração:</strong> <code>DEMO/IP/00100</code> &nbsp;|&nbsp; Cliente Exemplo Corporativo &nbsp;|&nbsp; WAN: <code>200.x.x.2/30</code> &nbsp;|&nbsp; LAN: <code>189.x.x.1/29</code> &nbsp;<em>(dados ilustrativos)</em>
+          </div>
+        </div>
+
+        <div class="sparc-ui-section">
+          <div class="sparc-ui-sec-head">
+            <div class="sparc-ui-sec-title"><span class="sparc-ui-num">3</span> Firmware <span class="sparc-ui-sec-sub">• Repositório Homologado R2D (Online / Cache Local)</span></div>
+            <span class="sparc-ui-badge-ok">● Passo 3 OK (Firmware Selecionado)</span>
+          </div>
+          <div class="sparc-ui-row">
+            <span class="sparc-ui-btn blue">☁️ Buscar Online</span>
+            <span class="sparc-ui-btn green">🔄 Atualizar Base</span>
+            <span class="sparc-ui-btn">📁 Arquivo Local...</span>
+            <span style="color:#6ee7b7; font-size:0.77rem;" id="sparcPreviewFwFile">[Cache Local] c900-universalk9-mz.SPA.159-3.M11.bin (62,9 MB)</span>
+          </div>
+        </div>
+
+        <div class="sparc-ui-section">
+          <div class="sparc-ui-sec-head" style="margin-bottom: 4px;">
+            <div class="sparc-ui-sec-title">✓ Prontidão para Iniciar</div>
+            <span class="sparc-ui-badge-ok">4 de 4 etapas concluídas</span>
+          </div>
+          <div class="sparc-ui-ready-grid">
+            <div class="sparc-ui-ready-card">
+              <strong>● 1a. Modelo OK</strong>
+              <span id="sparcPreviewReadyModel">Cisco Série 900 / C921-4P</span>
+            </div>
+            <div class="sparc-ui-ready-card">
+              <strong>● 1b. Serial OK</strong>
+              <span>Porta COM1 (9600 bps)</span>
+            </div>
+            <div class="sparc-ui-ready-card">
+              <strong>● 2. Ficha SAIP OK</strong>
+              <span>DEMO/IP/00100 (BLD)</span>
+            </div>
+            <div class="sparc-ui-ready-card">
+              <strong>● 3. Firmware OK</strong>
+              <span id="sparcPreviewReadyFw">c900-universalk9-mz.SPA.159-3.M11.bin</span>
+            </div>
+          </div>
+          <div class="sparc-ui-cta start">⚡ Iniciar Provisionamento Automático</div>
+        </div>
+
+        <div class="grid-2" style="gap: 10px;">
+          <div class="sparc-ui-cta y1564">📄 EMITIR CERTIDÃO DE NASCIMENTO (ITU-T Y.1564)</div>
+          <div class="sparc-ui-cta speed">🚀 TESTAR BANDA (SPEEDTEST / TELEMETRIA)</div>
+        </div>
+      </div>
     </section>
 
     <!-- CAPTURA WINDOWS 2: PROGRESSO DA EXECUÇÃO -->
@@ -1872,6 +2146,22 @@
         });
       });
     });
+
+    function setSparcPreviewModel(key) {
+      const map = {
+        c921: { model: 'Cisco Série 900 / C921-4P', fw: 'c900-universalk9-mz.SPA.159-3.M11.bin (62,9 MB)' },
+        c1111: { model: 'Cisco Série 1100 / C1111-4P', fw: 'c1100-universalk9.17.09.04a.SPA.bin (524 MB)' },
+        msr1002: { model: 'HPE Comware MSR 1002-4', fw: 'MSR1000-CMW710-R0607P27.ipe (98,4 MB)' },
+        fg40f: { model: 'Fortinet FortiGate 40F', fw: 'FGT_40F-v7.2.10.F-build1706-FORTINET.out (86,2 MB)' }
+      };
+      const item = map[key] || map.c921;
+      const fwEl = document.getElementById('sparcPreviewFwFile');
+      const rMod = document.getElementById('sparcPreviewReadyModel');
+      const rFw = document.getElementById('sparcPreviewReadyFw');
+      if (fwEl) fwEl.textContent = `[Cache Local] ${item.fw}`;
+      if (rMod) rMod.textContent = item.model;
+      if (rFw) rFw.textContent = item.fw.split(' (')[0];
+    }
 
     function animateImpactKpis() {
       const slide12 = document.querySelector('.slide[data-slide="11"]');
