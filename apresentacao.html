@@ -1235,6 +1235,14 @@
       from { opacity: 0; transform: translateY(18px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
+
+    #opportunitiesGrid .card {
+      cursor: pointer;
+    }
+
+    #opportunitiesGrid .card.highlight .card-tag {
+      color: var(--emerald);
+    }
   </style>
 </head>
 <body>
@@ -1607,23 +1615,23 @@
       <h2>Oportunidades Além da Economia de Licenças</h2>
       <p class="subtitle">Alavancas práticas para reduzir custos operacionais, reaproveitar equipamentos e acelerar novas frentes.</p>
 
-      <div class="grid-2">
-        <div class="card highlight">
-          <div class="card-tag" style="color: var(--emerald);">01. Renegociação de OS</div>
+      <div class="grid-2" id="opportunitiesGrid">
+        <div class="card highlight" tabindex="0">
+          <div class="card-tag">01. Renegociação de OS</div>
           <div class="card-title">Redução de Escopo com Parceiras</div>
           <p class="card-text">Com o roteador saindo pré-provisionado, atualizado e etiquetado da base (Modo Bancada), abre-se espaço para renegociar o item de "configuração de CPE" nas OS de ativação.</p>
         </div>
-        <div class="card">
+        <div class="card" tabindex="0">
           <div class="card-tag">02. Logística Reversa</div>
           <div class="card-title">Reaproveitamento de CPEs Usados</div>
           <p class="card-text">Reset seguro, recuperação de senha em bootloader e upgrade/downgrade automático de firmware recuperam equipamentos retornados para nova ativação sem descarte.</p>
         </div>
-        <div class="card">
+        <div class="card" tabindex="0">
           <div class="card-tag">03. Blindagem da VU</div>
           <div class="card-title">Fim das Visitas Improdutivas</div>
           <p class="card-text">Triagem prévia de portas físicas, memória flash e boot na bancada elimina deslocamentos perdidos por hardware defeituoso e reduz reagendamentos no cliente.</p>
         </div>
-        <div class="card">
+        <div class="card" tabindex="0">
           <div class="card-tag">04. Escalabilidade</div>
           <div class="card-title">Expansão Multi-Fabricante</div>
           <p class="card-text">Base já homologada em Cisco (1100/841/921/1900/2900), HPE Comware (930/954/1002) e FortiGate 40F — pronta para switches de acesso e projetos FWA sem custo adicional.</p>
@@ -1845,6 +1853,21 @@
         const rect = card.getBoundingClientRect();
         card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
         card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+      });
+    });
+
+    const oppCards = document.querySelectorAll('#opportunitiesGrid .card');
+    function selectOpportunityCard(selectedCard) {
+      oppCards.forEach(c => c.classList.remove('highlight'));
+      selectedCard.classList.add('highlight');
+    }
+    oppCards.forEach(card => {
+      card.addEventListener('click', () => selectOpportunityCard(card));
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectOpportunityCard(card);
+        }
       });
     });
 
