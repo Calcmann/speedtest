@@ -497,7 +497,10 @@
     }
 
     .table-container {
-      overflow-x: auto;
+      overflow: auto;
+      max-height: 62vh;
+      border-radius: 10px;
+      border: 1px solid #27272a;
     }
 
     table {
@@ -511,23 +514,68 @@
       background: #101012;
       color: #94a3b8;
       font-weight: 700;
-      padding: 10px 14px;
+      padding: 10px 12px;
       position: sticky;
       top: 0;
-      z-index: 2;
+      z-index: 4;
       border-bottom: 1.5px solid #3f3f46;
       white-space: nowrap;
     }
 
     td {
-      padding: 10px 14px;
+      padding: 9px 12px;
       border-bottom: 1px solid #27272a;
       white-space: nowrap;
       vertical-align: middle;
+      background-color: var(--card-bg);
     }
 
     tr:hover td {
       background-color: var(--card-hover);
+    }
+
+    tr.row-selected td {
+      background-color: rgba(2, 132, 199, 0.14) !important;
+    }
+
+    tr.row-selected td:first-child {
+      box-shadow: inset 3px 0 0 var(--sky-light);
+    }
+
+    .tel-table .col-sticky-left {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      box-shadow: 2px 0 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .tel-table thead th.col-sticky-left {
+      z-index: 6;
+    }
+
+    .tel-table .col-sticky-right {
+      position: sticky;
+      right: 0;
+      z-index: 3;
+      box-shadow: -2px 0 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .tel-table thead th.col-sticky-right {
+      z-index: 6;
+    }
+
+    .cell-ellipsis {
+      max-width: 215px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .cell-sub {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 1px;
     }
 
     .badge {
@@ -859,20 +907,18 @@
             <div style="font-size: 11.5px; color: var(--text-muted);" id="telTableCount">Exibindo 0 registros</div>
           </div>
           <div class="table-container">
-            <table>
+            <table class="tel-table">
               <thead>
                 <tr>
-                  <th style="cursor:pointer; user-select:none;" onclick="sortTelemetryBy('date')" title="Ordenar por Data / Hora">Data / Hora <span id="sortIcon-date" style="color:var(--sky-light);">▼</span></th>
+                  <th class="col-sticky-left" style="cursor:pointer; user-select:none;" onclick="sortTelemetryBy('date')" title="Ordenar por Data / Hora">Data / Duração <span id="sortIcon-date" style="color:var(--sky-light);">▼</span></th>
                   <th>Designação IP</th>
                   <th style="cursor:pointer; user-select:none;" onclick="sortTelemetryBy('client')" title="Ordenar por Cliente">Cliente / Razão Social <span id="sortIcon-client" style="opacity:0.5;">⇅</span></th>
-                  <th>Técnico</th>
-                  <th>Empresa</th>
+                  <th>Técnico / Empresa</th>
                   <th style="cursor:pointer; user-select:none;" onclick="sortTelemetryBy('model')" title="Ordenar por Modelo de Roteador">Modelo Roteador <span id="sortIcon-model" style="opacity:0.5;">⇅</span></th>
                   <th>IP WAN</th>
                   <th>Status</th>
-                  <th>Duração</th>
                   <th>Etapa Falha / Gargalo</th>
-                  <th>Ações</th>
+                  <th class="col-sticky-right">Ações</th>
                 </tr>
               </thead>
               <tbody id="telTableBody"></tbody>
@@ -3265,6 +3311,8 @@
       document.getElementById('kpiTechs').innerText = techs;
     }
 
+    let selectedTelemetryId = null;
+
     function renderTelemetryTable() {
       const tbody = document.getElementById('telTableBody');
       const countEl = document.getElementById('telTableCount');
@@ -3274,13 +3322,14 @@
       tbody.innerHTML = '';
 
       if (filteredTelemetry.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="11" style="text-align: center; padding: 24px; color: var(--text-muted);">Nenhuma intervenção encontrada com os filtros selecionados.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 24px; color: var(--text-muted);">Nenhuma intervenção encontrada com os filtros selecionados.</td></tr>';
         return;
       }
 
       filteredTelemetry.forEach(r => {
         const id = r.ActivityId || r.activityId;
-        const dt = new Date(r.TimestampInicio || r.timestampInicio).toLocaleString('pt-BR');
+        const dtObj = new Date(r.TimestampInicio || r.timestampInicio);
+        const dt = isNaN(dtObj.getTime()) ? '-' : dtObj.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
         const desig = r.DesignacaoIp || r.designacaoIp || 'N/A';
         const cli = r.ClienteRazaoSocial || r.clienteRazaoSocial || 'N/A';
         const tech = r.TecnicoNome || r.tecnicoNome || 'N/A';
@@ -3299,20 +3348,20 @@
                         : normStatus === 'CANCELADO' ? '⚪ Cancelado'
                         : '✗ Falha';
         const etapa = normStatus === 'FALHA' ? inferFailureStage(r) : (normStatus === 'BANCADA' ? 'Sem link WAN (Bancada)' : '-');
+        const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
         const tr = document.createElement('tr');
+        if (selectedTelemetryId && selectedTelemetryId === id) tr.classList.add('row-selected');
         tr.innerHTML = `
-          <td>${dt}</td>
-          <td><strong>${desig}</strong></td>
-          <td>${cli}</td>
-          <td>${tech}</td>
-          <td>${emp}</td>
-          <td>${mod}</td>
-          <td><code>${wan}</code></td>
+          <td class="col-sticky-left"><strong>${dt}</strong><span class="cell-sub">${dur}</span></td>
+          <td><strong>${esc(desig)}</strong></td>
+          <td class="cell-ellipsis" title="${esc(cli)}">${esc(cli)}</td>
+          <td><strong>${esc(tech)}</strong><span class="cell-sub">${esc(emp)}</span></td>
+          <td class="cell-ellipsis" title="${esc(mod)}">${esc(mod)}</td>
+          <td><code>${esc(wan)}</code></td>
           <td><span class="badge ${badgeClass}">${badgeText}</span></td>
-          <td>${dur}</td>
-          <td style="color: ${normStatus === 'FALHA' ? '#fb7185' : 'var(--text-muted)'};">${etapa}</td>
-          <td>
+          <td class="cell-ellipsis" title="${esc(etapa)}" style="color: ${normStatus === 'FALHA' ? '#fb7185' : 'var(--text-muted)'};">${esc(etapa)}</td>
+          <td class="col-sticky-right">
             <button class="btn btn-dark" style="padding: 4px 8px; font-size: 11px;" onclick="openActivityDetails('${id}')">🔍 Detalhes</button>
           </td>
         `;
@@ -3571,6 +3620,8 @@
     function openActivityDetails(activityId) {
       const rec = RAW_TELEMETRY.find(r => (r.ActivityId || r.activityId) === activityId);
       if (!rec) return;
+      selectedTelemetryId = activityId;
+      renderTelemetryTable();
 
       const normStatus = normalizeTelemetryStatus(rec);
       const statusDisplay = normStatus === 'SUCESSO' ? '🟢 Sucesso (Campo)'
