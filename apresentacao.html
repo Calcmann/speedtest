@@ -816,8 +816,7 @@
     @media (max-height: 1000px) {
       .slide[data-slide="7"],
       .slide[data-slide="8"],
-      .slide[data-slide="9"],
-      .slide[data-slide="10"] {
+      .slide[data-slide="9"] {
         justify-content: flex-start;
         overflow-y: auto;
         padding-bottom: 112px;
@@ -1648,10 +1647,9 @@
         <option value="7">08. SPARC Mobile Android</option>
         <option value="8">09. SPARC Admin (Demo)</option>
         <option value="9">10. Interno vs. Terceirizado</option>
-        <option value="10">11. Oportunidades</option>
-        <option value="11">12. Impacto &amp; Soberania</option>
-        <option value="12">13. Resumo das 10 Funções</option>
-        <option value="13">14. Encerramento &amp; Links</option>
+        <option value="10">11. Impacto &amp; Soberania</option>
+        <option value="11">12. Resumo das 10 Funções</option>
+        <option value="12">13. Encerramento &amp; Links</option>
       </select>
       <a class="top-pill-btn admin" href="https://calcmann.github.io/speedtest/admin/" target="_blank" rel="noopener">🛡️ SPARC Admin</a>
       <button type="button" class="top-pill-btn" onclick="toggleFullscreen()" title="Alternar Tela Cheia (F)">⛶ Tela Cheia</button>
@@ -2104,38 +2102,8 @@
       </table>
     </section>
 
-    <!-- SLIDE 11: OPORTUNIDADES ESTRATÉGICAS -->
-    <section class="slide text-slide" data-slide="10">
-      <div class="eyebrow">Visão de Futuro &amp; Ganhos Escaláveis</div>
-      <h2>Oportunidades Além da Economia de Licenças</h2>
-      <p class="subtitle">Alavancas práticas para reduzir custos operacionais, reaproveitar equipamentos e acelerar novas frentes.</p>
-
-      <div class="grid-2 selectable-grid" id="opportunitiesGrid">
-        <div class="card highlight" tabindex="0">
-          <div class="card-tag">01. Renegociação de OS</div>
-          <div class="card-title">Redução de Escopo com Parceiras</div>
-          <p class="card-text">Com o roteador saindo pré-provisionado, atualizado e etiquetado da base (Modo Bancada), abre-se espaço para renegociar o item de "configuração de CPE" nas OS de ativação.</p>
-        </div>
-        <div class="card" tabindex="0">
-          <div class="card-tag">02. Logística Reversa</div>
-          <div class="card-title">Reaproveitamento de CPEs Usados</div>
-          <p class="card-text">Reset seguro, recuperação de senha em bootloader e upgrade/downgrade automático de firmware recuperam equipamentos retornados para nova ativação sem descarte.</p>
-        </div>
-        <div class="card" tabindex="0">
-          <div class="card-tag">03. Blindagem da VU</div>
-          <div class="card-title">Fim das Visitas Improdutivas</div>
-          <p class="card-text">Triagem prévia de portas físicas, memória flash e boot na bancada elimina deslocamentos perdidos por hardware defeituoso e reduz reagendamentos no cliente.</p>
-        </div>
-        <div class="card" tabindex="0">
-          <div class="card-tag">04. Escalabilidade</div>
-          <div class="card-title">Expansão Multi-Fabricante</div>
-          <p class="card-text">Base já homologada em Cisco (1100/841/921/1900/2900), HPE Comware (930/954/1002) e FortiGate 40F — pronta para switches de acesso e projetos FWA sem custo adicional.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- SLIDE 12: IMPACTO MENSURADO & GOVERNANÇA -->
-    <section class="slide" data-slide="11">
+    <!-- SLIDE 11: IMPACTO MENSURADO & GOVERNANÇA -->
+    <section class="slide" data-slide="10">
       <div class="eyebrow">Resultados &amp; Governança</div>
       <h2>Impacto Mensurado e Soberania Tecnológica</h2>
 
@@ -2182,8 +2150,8 @@
       </div>
     </section>
 
-    <!-- SLIDE 13: RESUMO EXECUTIVO DAS 10 FUNÇÕES DO SPARC -->
-    <section class="slide text-slide" data-slide="12">
+    <!-- SLIDE 12: RESUMO EXECUTIVO DAS 10 FUNÇÕES DO SPARC -->
+    <section class="slide text-slide" data-slide="11">
       <div class="eyebrow">Síntese da Solução</div>
       <h2>Resumo das Principais Funções do SPARC</h2>
       <p class="subtitle">10 pilares que entregam agilidade, padronização e soberania operacional sem custos externos.</p>
@@ -2232,8 +2200,8 @@
       </div>
     </section>
 
-    <!-- SLIDE 14: ENCERRAMENTO & LINKS AO VIVO -->
-    <section class="slide text-slide" data-slide="13">
+    <!-- SLIDE 13: ENCERRAMENTO & LINKS AO VIVO -->
+    <section class="slide text-slide" data-slide="12">
       <div class="eyebrow">Obrigado</div>
       <h1>SPARC</h1>
       <p class="subtitle">
@@ -2310,7 +2278,7 @@
       progressFill.style.width = `${pct}%`;
       slideCounter.textContent = `${current + 1} / ${slides.length}`;
       if (slideJump) slideJump.value = String(current);
-      if (current === 11) animateImpactKpis();
+      if (current === 10) animateImpactKpis();
     }
 
     function nextSlide() { updateSlide(current + 1); }
@@ -2478,11 +2446,11 @@
     }
 
     function animateImpactKpis() {
-      const slide12 = document.querySelector('.slide[data-slide="11"]');
-      if (!slide12) return;
+      const slide11 = document.querySelector('.slide[data-slide="10"]');
+      if (!slide11) return;
       const targets = [
-        { el: slide12.querySelectorAll('.kpi-number')[0], prefix: '-', suffix: '%', end: 88 },
-        { el: slide12.querySelectorAll('.kpi-number')[1], prefix: '', suffix: '%', end: 100 }
+        { el: slide11.querySelectorAll('.kpi-number')[0], prefix: '-', suffix: '%', end: 88 },
+        { el: slide11.querySelectorAll('.kpi-number')[1], prefix: '', suffix: '%', end: 100 }
       ];
       targets.forEach(t => {
         if (!t.el) return;
